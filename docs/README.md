@@ -9,3 +9,4 @@
 - [UI comparison](UI_COMPARISON.md)
 - [Academic report](PROJECT_DOCUMENTATION.md) · [PDF](Mindful_Haven_Project_Report.pdf) · [Word](Mindful_Haven_Project_Report.docx)
 - [Test evidence](TEST_REPORT.md)
+- [Browser records](DATA_STORAGE.md)
