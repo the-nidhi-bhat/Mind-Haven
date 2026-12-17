@@ -1,7 +1,8 @@
 "use client";
-import { Controllers, invoke } from "../Controllers";
-const scripts = ["/controllers/auth.js", "/controllers/word-unwind.js"];
+import { useActions } from "../useActions";
+import { mount } from "../../features/word-unwind";
 export default function Page() {
+  const actions = useActions(mount, true);
   return (
     <>
       <title>{"Word Unwind | Mindful Haven"}</title>
@@ -53,7 +54,7 @@ export default function Page() {
             <button
               className={"hint-btn"}
               onClick={() => {
-                invoke("showHint");
+                actions.current?.showHint();
               }}
             >
               {" "}
@@ -79,7 +80,7 @@ export default function Page() {
             <button
               className={"check-btn"}
               onClick={() => {
-                invoke("checkWord");
+                actions.current?.checkWord();
               }}
             >
               {"Check"}
@@ -90,14 +91,13 @@ export default function Page() {
         <button
           className={"skip-btn"}
           onClick={() => {
-            invoke("nextWord");
+            actions.current?.nextWord();
           }}
         >
           {"Skip Word "}
           <i className={"fas fa-forward"}></i>
         </button>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
-import { Controllers, invoke } from "../Controllers";
-const scripts = ["/controllers/tap-breathe.js"];
+import { useActions } from "../useActions";
+import { mount } from "../../features/tap-breathe";
 export default function Page() {
+  const actions = useActions(mount, false);
   return (
     <>
       <title>{"Tap & Breathe | Mindful Haven"}</title>
@@ -73,7 +74,7 @@ export default function Page() {
           <button
             className={"control-btn active"}
             onClick={() => {
-              invoke("setPattern", "4-4-4-4");
+              actions.current?.setPattern("4-4-4-4");
             }}
             id={"btn-4-4-4-4"}
           >
@@ -82,7 +83,7 @@ export default function Page() {
           <button
             className={"control-btn"}
             onClick={() => {
-              invoke("setPattern", "4-7-8");
+              actions.current?.setPattern("4-7-8");
             }}
             id={"btn-4-7-8"}
           >
@@ -91,7 +92,7 @@ export default function Page() {
           <button
             className={"control-btn"}
             onClick={() => {
-              invoke("setPattern", "5-5");
+              actions.current?.setPattern("5-5");
             }}
             id={"btn-5-5"}
           >
@@ -99,7 +100,6 @@ export default function Page() {
           </button>{" "}
         </div>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

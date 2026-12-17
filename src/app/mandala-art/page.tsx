@@ -1,7 +1,8 @@
 "use client";
-import { Controllers, invoke } from "../Controllers";
-const scripts = ["/controllers/mandala-art.js"];
+import { useActions } from "../useActions";
+import { mount } from "../../features/mandala-art";
 export default function Page() {
+  const actions = useActions(mount, false);
   return (
     <>
       <title>{"Mandala Art | Mindful Haven"}</title>
@@ -35,7 +36,7 @@ export default function Page() {
         <button
           className={"control-btn"}
           onClick={() => {
-            invoke("clearCanvas");
+            actions.current?.clearCanvas();
           }}
         >
           <i className={"fas fa-eraser"}></i>
@@ -44,7 +45,7 @@ export default function Page() {
         <button
           className={"control-btn"}
           onClick={() => {
-            invoke("saveArt");
+            actions.current?.saveArt();
           }}
         >
           <i className={"fas fa-download"}></i>
@@ -54,40 +55,40 @@ export default function Page() {
       <div className={"symmetry-controls"}>
         <button
           className={"symmetry-btn"}
-          onClick={() => {
-            invoke("setSymmetry", 2);
+          onClick={(event) => {
+            actions.current?.setSymmetry(2, event.currentTarget);
           }}
         >
           {"2"}
         </button>
         <button
           className={"symmetry-btn"}
-          onClick={() => {
-            invoke("setSymmetry", 4);
+          onClick={(event) => {
+            actions.current?.setSymmetry(4, event.currentTarget);
           }}
         >
           {"4"}
         </button>
         <button
           className={"symmetry-btn active"}
-          onClick={() => {
-            invoke("setSymmetry", 6);
+          onClick={(event) => {
+            actions.current?.setSymmetry(6, event.currentTarget);
           }}
         >
           {"6"}
         </button>
         <button
           className={"symmetry-btn"}
-          onClick={() => {
-            invoke("setSymmetry", 8);
+          onClick={(event) => {
+            actions.current?.setSymmetry(8, event.currentTarget);
           }}
         >
           {"8"}
         </button>
         <button
           className={"symmetry-btn"}
-          onClick={() => {
-            invoke("setSymmetry", 12);
+          onClick={(event) => {
+            actions.current?.setSymmetry(12, event.currentTarget);
           }}
         >
           {"12"}
@@ -153,7 +154,6 @@ export default function Page() {
         {" "}
         <p>{"✨ Express your inner colors 🎨 ✨"}</p>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

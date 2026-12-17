@@ -1,13 +1,9 @@
 "use client";
 import { HomeLink } from "../HomeLink";
-import { Controllers } from "../Controllers";
-const scripts = [
-  "/controllers/auth.js",
-  "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js",
-  "https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js",
-  "/controllers/math-harmony-inline.js",
-];
+import { useActions } from "../useActions";
+import { mount } from "../../features/math-harmony";
 export default function Page() {
+  useActions(mount, true);
   return (
     <>
       <title>{"Math Harmony | Mindful Haven"}</title>
@@ -50,7 +46,6 @@ export default function Page() {
           </div>{" "}
         </div>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

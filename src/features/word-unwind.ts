@@ -1,4 +1,6 @@
-const words = [
+import { element } from "../lib/session";
+export function mount() {
+  const words = [
     { word: "PEACE", hint: "Freedom from disturbance" },
     { word: "CALM", hint: "Not showing or feeling nervousness" },
     { word: "JOY", hint: "A feeling of great pleasure" },
@@ -16,36 +18,36 @@ const words = [
     { word: "TRUST", hint: "Firm belief in reliability" },
     { word: "LIGHT", hint: "The natural agent that stimulates sight" },
     { word: "ZEN", hint: "Peaceful and calm" },
-    { word: "FLOW", hint: "Move along steadily and continuously" }
-];
+    { word: "FLOW", hint: "Move along steadily and continuously" },
+  ];
 
-let currentObj = {};
-let score = 0;
+  let currentObj = words[0];
+  let score = 0;
 
-const scrambleEl = document.getElementById("scrambleWord");
-const hintEl = document.getElementById("hintText");
-const inputEl = document.getElementById("userGuess");
-const messageEl = document.getElementById("message");
-const scoreEl = document.getElementById("score");
+  const scrambleEl = element("scrambleWord");
+  const hintEl = element("hintText");
+  const inputEl = element<HTMLInputElement>("userGuess");
+  const messageEl = element("message");
+  const scoreEl = element("score");
 
-function initGame() {
+  function initGame() {
     nextWord();
 
     // Allow 'Enter' key
     inputEl.addEventListener("keypress", function (event) {
-        if (event.key === "Enter") {
-            checkWord();
-        }
+      if (event.key === "Enter") {
+        checkWord();
+      }
     });
-}
+  }
 
-function nextWord() {
+  function nextWord() {
     // Reset Check Button
-    const btn = document.querySelector('.check-btn');
+    const btn = document.querySelector<HTMLElement>(".check-btn")!;
     if (btn) {
-        btn.innerText = "Check";
-        btn.onclick = checkWord;
-        btn.style.background = "var(--primary)";
+      btn.innerText = "Check";
+      btn.onclick = checkWord;
+      btn.style.background = "var(--primary)";
     }
 
     // Pick random word
@@ -62,50 +64,50 @@ function nextWord() {
     messageEl.innerText = "";
     messageEl.className = "message";
     inputEl.focus();
-}
+  }
 
-function scramble(word) {
+  function scramble(word: string) {
     const arr = word.split("");
     for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
     }
     // Ensure it's not same as original
     if (arr.join("") === word && word.length > 1) return scramble(word);
     return arr.join(" ");
-}
+  }
 
-function showHint() {
+  function showHint() {
     hintEl.innerText = currentObj.hint;
-}
+  }
 
-function checkWord() {
+  function checkWord() {
     const guess = inputEl.value.trim().toUpperCase();
     if (!guess) return;
 
     if (guess === currentObj.word) {
-        messageEl.innerText = "Correct! Well done.";
-        messageEl.className = "message correct";
-        score += 10;
-        scoreEl.innerText = score;
+      messageEl.innerText = "Correct! Well done.";
+      messageEl.className = "message correct";
+      score += 10;
+      scoreEl.innerText = String(score);
 
-        // Change button to Next
-        const btn = document.querySelector('.check-btn');
-        if (btn) {
-            btn.innerText = "Next Word";
-            btn.onclick = nextWord;
-            btn.style.background = "var(--success)";
-        }
+      // Change button to Next
+      const btn = document.querySelector<HTMLElement>(".check-btn")!;
+      if (btn) {
+        btn.innerText = "Next Word";
+        btn.onclick = nextWord;
+        btn.style.background = "var(--success)";
+      }
     } else {
-        messageEl.innerText = "Try again!";
-        messageEl.className = "message wrong";
-        // Shake animation effect could go here
+      messageEl.innerText = "Try again!";
+      messageEl.className = "message wrong";
+      // Shake animation effect could go here
     }
+  }
+
+  // Global scope
+
+  initGame();
+
+  return { checkWord, nextWord, showHint };
 }
-
-// Global scope
-window.checkWord = checkWord;
-window.nextWord = nextWord;
-window.showHint = showHint;
-
-initGame();

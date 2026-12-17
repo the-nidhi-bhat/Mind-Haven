@@ -1,12 +1,9 @@
 "use client";
 import { HomeLink } from "../HomeLink";
-import { Controllers, invoke } from "../Controllers";
-const scripts = [
-  "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js",
-  "https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js",
-  "/controllers/echo-sequences-inline.js",
-];
+import { useActions } from "../useActions";
+import { mount } from "../../features/echo-sequences";
 export default function Page() {
+  const actions = useActions(mount, false);
   return (
     <>
       <title>{"Echo Sequences | Mindful Haven"}</title>
@@ -58,13 +55,12 @@ export default function Page() {
           className={"btn-start"}
           id={"startBtn"}
           onClick={() => {
-            invoke("startGame");
+            actions.current?.startGame();
           }}
         >
           {"Begin Echo"}
         </button>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

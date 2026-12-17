@@ -1,7 +1,8 @@
 "use client";
-import { Controllers, invoke } from "../Controllers";
-const scripts = ["/controllers/wave-painter.js"];
+import { useActions } from "../useActions";
+import { mount } from "../../features/wave-painter";
 export default function Page() {
+  const actions = useActions(mount, false);
   return (
     <>
       <title>{"Wave Painter | Mindful Haven"}</title>
@@ -49,7 +50,7 @@ export default function Page() {
             className={"color-picker active"}
             style={{ background: "linear-gradient(135deg, #6366f1, #8b5cf6)" }}
             onClick={() => {
-              invoke("setColor", "purple");
+              actions.current?.setColor("purple");
             }}
             data-color={"purple"}
           ></div>{" "}
@@ -57,7 +58,7 @@ export default function Page() {
             className={"color-picker"}
             style={{ background: "linear-gradient(135deg, #3b82f6, #06b6d4)" }}
             onClick={() => {
-              invoke("setColor", "blue");
+              actions.current?.setColor("blue");
             }}
             data-color={"blue"}
           ></div>{" "}
@@ -65,7 +66,7 @@ export default function Page() {
             className={"color-picker"}
             style={{ background: "linear-gradient(135deg, #10b981, #34d399)" }}
             onClick={() => {
-              invoke("setColor", "green");
+              actions.current?.setColor("green");
             }}
             data-color={"green"}
           ></div>{" "}
@@ -73,7 +74,7 @@ export default function Page() {
             className={"color-picker"}
             style={{ background: "linear-gradient(135deg, #f59e0b, #fbbf24)" }}
             onClick={() => {
-              invoke("setColor", "yellow");
+              actions.current?.setColor("yellow");
             }}
             data-color={"yellow"}
           ></div>{" "}
@@ -81,7 +82,7 @@ export default function Page() {
             className={"color-picker"}
             style={{ background: "linear-gradient(135deg, #ec4899, #f472b6)" }}
             onClick={() => {
-              invoke("setColor", "pink");
+              actions.current?.setColor("pink");
             }}
             data-color={"pink"}
           ></div>{" "}
@@ -89,7 +90,7 @@ export default function Page() {
             className={"color-picker"}
             style={{ background: "linear-gradient(135deg, #c9dcc4, #d4c5e8)" }}
             onClick={() => {
-              invoke("setColor", "sage");
+              actions.current?.setColor("sage");
             }}
             data-color={"sage"}
           ></div>{" "}
@@ -100,7 +101,7 @@ export default function Page() {
           <button
             className={"btn active"}
             onClick={() => {
-              invoke("setMode", "calm");
+              actions.current?.setMode("calm");
             }}
             id={"btn-calm"}
           >
@@ -111,7 +112,7 @@ export default function Page() {
           <button
             className={"btn"}
             onClick={() => {
-              invoke("setMode", "flow");
+              actions.current?.setMode("flow");
             }}
             id={"btn-flow"}
           >
@@ -122,7 +123,7 @@ export default function Page() {
           <button
             className={"btn"}
             onClick={() => {
-              invoke("setMode", "energy");
+              actions.current?.setMode("energy");
             }}
             id={"btn-energy"}
           >
@@ -135,7 +136,7 @@ export default function Page() {
         <button
           className={"btn"}
           onClick={() => {
-            invoke("clearCanvas");
+            actions.current?.clearCanvas();
           }}
         >
           {" "}
@@ -143,7 +144,6 @@ export default function Page() {
           {" Clear\n        "}
         </button>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

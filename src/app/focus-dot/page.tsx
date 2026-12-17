@@ -1,7 +1,8 @@
 "use client";
-import { Controllers, invoke } from "../Controllers";
-const scripts = ["/controllers/focus-dot.js"];
+import { useActions } from "../useActions";
+import { mount } from "../../features/focus-dot";
 export default function Page() {
+  const actions = useActions(mount, false);
   return (
     <>
       <title>{"Focus Dots | Mindful Haven"}</title>
@@ -59,7 +60,7 @@ export default function Page() {
           className={"btn active"}
           id={"btn-slow"}
           onClick={() => {
-            invoke("setSpeed", "slow");
+            actions.current?.setSpeed("slow");
           }}
         >
           {"Zen"}
@@ -68,7 +69,7 @@ export default function Page() {
           className={"btn"}
           id={"btn-medium"}
           onClick={() => {
-            invoke("setSpeed", "medium");
+            actions.current?.setSpeed("medium");
           }}
         >
           {"Focus"}
@@ -77,7 +78,7 @@ export default function Page() {
           className={"btn"}
           id={"btn-fast"}
           onClick={() => {
-            invoke("setSpeed", "fast");
+            actions.current?.setSpeed("fast");
           }}
         >
           {"Flow"}
@@ -92,13 +93,12 @@ export default function Page() {
         <button
           className={"btn"}
           onClick={() => {
-            invoke("resetGame");
+            actions.current?.resetGame();
           }}
         >
           <i className={"fas fa-redo"}></i>
         </button>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

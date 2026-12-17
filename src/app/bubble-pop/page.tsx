@@ -1,12 +1,9 @@
 "use client";
 import { HomeLink } from "../HomeLink";
-import { Controllers } from "../Controllers";
-const scripts = [
-  "/controllers/auth.js",
-  "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js",
-  "/controllers/bubble-pop.js",
-];
+import { useActions } from "../useActions";
+import { mount } from "../../features/bubble-pop";
 export default function Page() {
+  useActions(mount, true);
   return (
     <>
       <title>{"Bubble Bliss | Mindful Haven"}</title>
@@ -43,7 +40,6 @@ export default function Page() {
           {"Tap bubbles to pop away stress..."}
         </div>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
-import { Controllers, invoke } from "../Controllers";
-const scripts = ["/controllers/auth.js", "/controllers/memory-flip.js"];
+import { useActions } from "../useActions";
+import { mount } from "../../features/memory-flip";
 export default function Page() {
+  const actions = useActions(mount, true);
   return (
     <>
       <title>{"Memory Flip | Mindful Haven"}</title>
@@ -63,7 +64,7 @@ export default function Page() {
           <button
             className={"btn-restart"}
             onClick={() => {
-              invoke("initGame");
+              actions.current?.initGame();
             }}
           >
             {" "}
@@ -97,8 +98,8 @@ export default function Page() {
           <button
             className={"btn-primary"}
             onClick={() => {
-              invoke("initGame");
-              invoke("closeModal");
+              actions.current?.initGame();
+              actions.current?.closeModal();
             }}
           >
             {"Play Again"}
@@ -113,7 +114,6 @@ export default function Page() {
           </button>{" "}
         </div>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

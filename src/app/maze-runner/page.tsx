@@ -1,7 +1,8 @@
 "use client";
-import { Controllers, invoke } from "../Controllers";
-const scripts = ["/controllers/maze-runner.js"];
+import { useActions } from "../useActions";
+import { mount } from "../../features/maze-runner";
 export default function Page() {
+  const actions = useActions(mount, false);
   return (
     <>
       <title>{"Maze Runner | Mindful Haven"}</title>
@@ -83,7 +84,7 @@ export default function Page() {
           <button
             className={"next-btn"}
             onClick={() => {
-              invoke("nextLevel");
+              actions.current?.nextLevel();
             }}
           >
             {"Next Level"}
@@ -100,14 +101,13 @@ export default function Page() {
           <button
             className={"next-btn"}
             onClick={() => {
-              invoke("restartGame");
+              actions.current?.restartGame();
             }}
           >
             {"Play Again"}
           </button>{" "}
         </div>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

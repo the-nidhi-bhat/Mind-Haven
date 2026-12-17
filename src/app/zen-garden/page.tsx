@@ -1,10 +1,8 @@
 "use client";
-import { Controllers, invoke } from "../Controllers";
-const scripts = [
-  "/controllers/zen-garden.js",
-  "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
-];
+import { useActions } from "../useActions";
+import { mount } from "../../features/zen-garden";
 export default function Page() {
+  const actions = useActions(mount, false);
   return (
     <>
       <title>{"Zen Garden | Mindful Haven"}</title>
@@ -163,7 +161,7 @@ export default function Page() {
             <button
               className={"tool-btn active"}
               onClick={() => {
-                invoke("setTool", "rake");
+                actions.current?.setTool("rake");
               }}
               id={"btn-rake"}
               title={"Rake"}
@@ -174,7 +172,7 @@ export default function Page() {
             <button
               className={"tool-btn"}
               onClick={() => {
-                invoke("setTool", "circles");
+                actions.current?.setTool("circles");
               }}
               id={"btn-circles"}
               title={"Circles"}
@@ -184,7 +182,7 @@ export default function Page() {
             <button
               className={"tool-btn"}
               onClick={() => {
-                invoke("setTool", "erase");
+                actions.current?.setTool("erase");
               }}
               id={"btn-erase"}
               title={"Erase"}
@@ -198,7 +196,7 @@ export default function Page() {
             <button
               className={"control-btn"}
               onClick={() => {
-                invoke("clearGarden");
+                actions.current?.clearGarden();
               }}
             >
               {" "}
@@ -208,7 +206,7 @@ export default function Page() {
             <button
               className={"control-btn"}
               onClick={() => {
-                invoke("saveGarden");
+                actions.current?.saveGarden();
               }}
             >
               {" "}
@@ -218,7 +216,6 @@ export default function Page() {
           </div>{" "}
         </div>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

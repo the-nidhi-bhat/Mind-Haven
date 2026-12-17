@@ -1,7 +1,8 @@
 "use client";
-import { Controllers, invoke } from "../Controllers";
-const scripts = ["/controllers/auth.js", "/controllers/sand-draw.js"];
+import { useActions } from "../useActions";
+import { mount } from "../../features/sand-draw";
 export default function Page() {
+  const actions = useActions(mount, true);
   return (
     <>
       <title>{"Sand Draw | Mindful Haven"}</title>
@@ -34,7 +35,7 @@ export default function Page() {
         <button
           className={"control-btn"}
           onClick={() => {
-            invoke("clearGrid");
+            actions.current?.clearGrid();
           }}
         >
           {" "}
@@ -44,7 +45,7 @@ export default function Page() {
         <button
           className={"control-btn"}
           onClick={() => {
-            invoke("saveArt");
+            actions.current?.saveArt();
           }}
         >
           {" "}
@@ -114,7 +115,6 @@ export default function Page() {
           <div className={"material-label"}>{"Stone"}</div>{" "}
         </div>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }
