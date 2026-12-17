@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.work/
+.env*
+!.env.example
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/
+firebase-config.js

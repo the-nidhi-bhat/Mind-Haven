@@ -1,405 +1,122 @@
-# MindHeaven
+# Mindful Haven
 
-> A digital space for reflection, emotional wellness, and everyday support.
+*A little space to pause, reflect and reconnect.*
 
-**MindHeaven** is a digital mental wellness platform designed to give users a calm space to reflect, understand their emotions, and build healthier everyday habits.
+A college engineering project exploring browser-based wellness tools and a local conversational companion. This migration branch is under review. Production and live Gemini have not been verified.
 
-It combines an **AI companion, mood tracking, journaling, and a worry jar** into one experience, with the goal of making emotional self-care approachable and accessible.
+[Setup](#getting-started) · [Documentation](docs/README.md) · [Demo](docs/DEMO_GUIDE.md) · [Recovery](docs/ROLLBACK.md)
 
----
+## Preview of the first local build
 
-## Overview
+Offline captures may omit external fonts, icons and images. [Compare all pages](docs/UI_COMPARISON.md).
 
-MindHeaven is built around the idea that mental wellness is not only about seeking help when something goes wrong — it can also involve small, consistent moments of reflection.
+| Landing | Journey |
+|---|---|
+| ![Landing](docs/assets/screenshots/after/index-light-1440.webp) | ![Journey](docs/assets/screenshots/after/journey-dark-1440.webp) |
+| ![Companion](docs/assets/screenshots/after/chatbot2-light-1440.webp) | ![Mood tracker](docs/assets/screenshots/after/mood-tracker-light-1440.webp) |
+| ![Journal](docs/assets/screenshots/after/journal-light-1440.webp) | ![Breathing](docs/assets/screenshots/after/breathing-light-1440.webp) |
 
-The platform brings together tools that support different parts of that process:
+## Application
 
-* Talk with an AI companion
-* Track your mood
-* Write and reflect through journaling
-* Put worries into a digital worry jar
-* Build a personal record of emotional reflections
-
-The experience is designed to be calm and personal rather than clinical or overwhelming.
-
----
-
-## Features
-
-### AI Companion
-
-MindHeaven includes an AI-powered companion designed for supportive everyday conversations.
-
-Users can interact with the companion through natural language and use it as a space to express thoughts or reflect on how they are feeling.
-
-```mermaid id="a8v2k"
-flowchart LR
-    U[User] --> C[AI Companion]
-    C --> AI[AI Model]
-    AI --> C
-    C --> R[Supportive Response]
-    R --> U
-```
-
----
-
-### Mood Tracker
-
-Users can record how they are feeling and build a history of their emotional check-ins.
-
-This can help users reflect on:
-
-* Current mood
-* Changes over time
-* Emotional patterns
-* Personal well-being habits
-
-```mermaid id="q7x4p"
-flowchart TD
-    U[User] --> M[Mood Check-In]
-    M --> S[Save Mood]
-    S --> H[Mood History]
-    H --> I[Personal Reflection]
-```
-
----
-
-### Journal
-
-A dedicated space for writing thoughts, experiences, and reflections.
-
-Journaling can be used for:
-
-* Daily reflections
-* Expressing emotions
-* Recording experiences
-* Organizing thoughts
-
----
-
-### Worry Jar
-
-The Worry Jar provides a dedicated place to write down worries instead of keeping them in your head.
-
-The concept is intentionally simple:
-
-```text
-Identify the worry
-       ↓
-Write it down
-       ↓
-Place it in the Worry Jar
-       ↓
-Create some mental distance
-       ↓
-Return when you're ready
-```
-
-It turns an abstract thought into something visible and contained.
-
----
-
-## How It Works
-
-```mermaid id="n2c6w"
-flowchart TD
-    U[User] --> M[MindHeaven]
-
-    M --> A[AI Companion]
-    M --> B[Mood Tracker]
-    M --> C[Journal]
-    M --> D[Worry Jar]
-
-    A --> E[AI Interaction]
-    B --> F[Mood History]
-    C --> G[Personal Reflections]
-    D --> H[Worry Collection]
-
-    E --> I[Personal Wellness Experience]
-    F --> I
-    G --> I
-    H --> I
-```
-
-MindHeaven brings these experiences together instead of treating them as isolated features.
-
----
-
-## User Journey
-
-```mermaid id="v9k2m"
-journey
-    title A MindHeaven Session
-    section Check In
-      Open MindHeaven: 5: User
-      Check current mood: 4: User
-    section Reflect
-      Talk to AI Companion: 4: User
-      Write in Journal: 4: User
-      Add a worry to Worry Jar: 4: User
-    section Review
-      View mood history: 4: User
-      Reflect on previous entries: 3: User
-```
-
----
+| Area | What to explore | Implementation |
+|---|---|---|
+| Account | Sign up, remember me, guest access | Browser demo, Web Crypto, optional Firebase Google popup |
+| Journey | Assessment and weekly activities | Browser records and ownership check |
+| Reflection | Journal, worries, moods, wins and moments | Browser storage |
+| Practice | Breathing, yoga, meditation, music and focus | Timers, media and external content |
+| Games | Memory, drawing, puzzles and attention | Browser controls and canvas |
+| Companion | Exercises, voice, planning and local replies | Dictionary and an optional restricted server demo |
 
 ## Architecture
 
-```mermaid id="r3h8t"
+```mermaid
 flowchart TD
-    U[User] --> UI[MindHeaven Frontend]
-
-    UI --> AUTH[Authentication]
-    UI --> MOOD[Mood Tracking]
-    UI --> JOURNAL[Journal]
-    UI --> WORRY[Worry Jar]
-    UI --> CHAT[AI Companion]
-
-    AUTH --> DB[(Application Data)]
-
-    MOOD --> DB
-    JOURNAL --> DB
-    WORRY --> DB
-
-    CHAT --> BEDROCK[AWS Bedrock]
-    BEDROCK --> CHAT
-
-    CHAT --> UI
-    DB --> UI
+ U[User] --> B[Browser]
+ B --> N[Next.js App Router]
+ N --> R[React pages]
+ R --> A[Demo auth or Firebase popup]
+ R --> W[Wellness tools]
+ W --> S[Browser storage]
+ A --> S
+ R --> L[Local chat engine]
+ L -->|Eligible local demo| P[POST /api/chat]
+ P --> G[Gemini SDK]
+ P -->|Unavailable| L
 ```
 
----
+## User journey
 
-## AI Companion
-
-The AI component uses **AWS Bedrock** to power the conversational experience.
-
-The general interaction flow is:
-
-```text
-User
-  │
-  ▼
-MindHeaven UI
-  │
-  ▼
-AI Companion
-  │
-  ▼
-AWS Bedrock
-  │
-  ▼
-Generated Response
-  │
-  ▼
-MindHeaven UI
+```mermaid
+flowchart LR
+ Home --> Login
+ Login --> SignUp --> Journey
+ Login --> Guest --> Journey
+ Login --> Journey
+ Journey --> Assessment --> Healing
+ Journey --> Tools
+ Journey --> Companion
+ Journey --> Settings --> Logout --> Login
 ```
 
-The AI companion is intended for supportive everyday interaction and reflection rather than diagnosis or treatment.
+## Companion
 
----
-
-## Tech Stack
-
-### Frontend
-
-* Web-based frontend
-* HTML
-* CSS
-* JavaScript
-
-### AI
-
-* AWS Bedrock
-* AI-powered conversational companion
-
-### Data & Application Services
-
-* Authentication
-* Persistent application data
-* Mood records
-* Journal entries
-* Worry Jar entries
-
-> Keep this section synchronized with the actual repository implementation if the project uses a specific frontend framework, database, authentication provider, or additional AWS services.
-
----
-
-## Project Structure
-
-```text
-mindheaven/
-│
-├── src/
-│   ├── components/
-│   ├── pages/
-│   ├── services/
-│   └── ...
-│
-├── public/
-│   └── ...
-│
-├── assets/
-│   └── ...
-│
-├── README.md
-└── ...
+```mermaid
+sequenceDiagram
+ actor User
+ participant UI as Chatbot UI
+ participant Local as Local logic
+ participant API as Next.js API
+ participant Google as Google Gemini
+ User->>UI: Submit text
+ UI->>Local: Check safety, exercises and commands
+ alt Eligible fictional prompt and adult consent
+ Local->>API: Send current prompt only
+ API->>API: Validate origin, size, schema and limits
+ opt Configured local demo
+ API->>Google: Generate bounded reply
+ Google-->>API: Text or failure
+ end
+ API-->>Local: Source or safe failure
+ end
+ Local-->>UI: Provider text or dictionary reply
+ UI-->>User: Display as text
 ```
 
----
+## Getting started
 
-## Getting Started
+Use Node 24 and npm in PowerShell.
 
-### Clone the repository
-
-```bash
-git clone https://github.com/the-nidhi-bhat/mindfullheaven_prodiction.git
-cd mindfullheaven_prodiction
-```
-
-### Install dependencies
-
-If the project uses Node.js:
-
-```bash
-npm install
-```
-
-### Configure environment variables
-
-Create the environment file required by the project and add the necessary configuration values.
-
-For example:
-
-```text
-AWS_ACCESS_KEY_ID=your_access_key
-AWS_SECRET_ACCESS_KEY=your_secret_key
-```
-
-**Never commit credentials, API keys, or other secrets to the repository.**
-
-Use the project's actual environment-variable names when configuring a local deployment.
-
-### Start the development server
-
-```bash
+```powershell
+git clone --branch feature/typescript-gemini-migration https://github.com/the-nidhi-bhat/Mind-Haven.git
+cd Mind-Haven
+npm ci
+Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Then open the local URL shown by the development server.
+Open http://localhost:3000. Leave Gemini disabled. Use fictional information only. This is an educational application, unsuitable for clinical decisions or emergencies.
 
----
+| Layer | Tools |
+|---|---|
+| UI | Next.js 16, React 19, TypeScript 5, original CSS |
+| Browser behavior | Typed feature modules, React event handlers and browser APIs |
+| Server | Node 24, Zod 4, Google Gen AI SDK 3 |
+| Checks | Vitest, Playwright, ESLint, Prettier, GitHub Actions |
 
-## Design Philosophy
+The 34 pages use TSX. Routes and the chat API live in `src/app`. Page interactions live in `src/features`, and shared session, storage and chat logic lives in `src/lib`. The original styles remain in `public`. Old HTML bookmarks redirect to App Router routes. See the [migration report](docs/MIGRATION_REPORT.md) for the source audit and the [recovery guide](docs/ROLLBACK.md) for the original site.
 
-### Calm
+## Validation
 
-The interface aims to create an environment where users can slow down and reflect.
+Run `npm run check:source` to detect legacy files or references. Run `npm run typecheck`, `npm run lint`, `npm test` and `npm run build`. Use `npm run start` for production-mode browsing. Install browsers with `npx playwright install chromium firefox webkit`, then run `npm run test:e2e`. Use `npm run format:check` to inspect formatting and `npm run format` to apply it.
 
-### Personal
+## Release and privacy
 
-Mood records, journals, worries, and AI conversations can represent different parts of a user's individual experience.
+Pull requests and main pushes trigger validation. Use the Next.js Vercel preset with npm ci, npm run build and default output. Preview before promotion. [Rollback instructions](docs/ROLLBACK.md).
 
-### Simple
+Email accounts are local demonstrations. GitHub and reset links simulate success. Google requires a configured Firebase project. Storage is origin-specific, editable and unsuitable for sensitive records. New tool data is scoped by account. Ambiguous older records remain untouched. Use separate browser profiles. See [Gemini boundaries](docs/GEMINI_INTEGRATION.md).
 
-Wellness tools should not require complicated workflows.
+## Credits and license
 
-### Supportive
+See [repository contributors](https://github.com/the-nidhi-bhat/Mind-Haven/graphs/contributors). The [MIT license](LICENSE) covers original college project code that contributors have authority to license. Third-party media, fonts, libraries, marks and hosted services remain subject to their own terms. The separate startup implementation is outside this repository.
 
-MindHeaven is designed to complement everyday self-care rather than replace professional mental-health support.
-
----
-
-## Privacy & Security
-
-Mental wellness applications can handle highly personal information.
-
-MindHeaven should therefore treat information such as:
-
-* Journal entries
-* Mood history
-* Worry Jar entries
-* AI conversations
-* Authentication information
-
-as sensitive application data.
-
-Production deployments should use appropriate authentication, authorization, secure storage, protected API credentials, and least-privilege access.
-
-**Never expose AWS credentials or other secrets in frontend code or commit them to Git.**
-
----
-
-## Responsible AI
-
-The AI companion is intended to support everyday reflection and conversation.
-
-It should **not** be considered:
-
-* A medical professional
-* A diagnostic system
-* A replacement for therapy
-* A crisis-response service
-* A source of emergency medical advice
-
-For situations involving immediate danger or a mental-health emergency, users should seek appropriate professional or emergency assistance.
-
----
-
-## Future Improvements
-
-Potential directions for MindHeaven include:
-
-* [ ] More personalized AI conversations
-* [ ] Mood trend visualizations
-* [ ] Personalized wellness recommendations
-* [ ] Improved journal organization
-* [ ] Search and filtering for journal entries
-* [ ] More meditation and mindfulness experiences
-* [ ] Enhanced privacy controls
-* [ ] Accessibility improvements
-* [ ] Better crisis-support pathways
-* [ ] Counselor discovery and connection
-* [ ] Mobile/PWA experience
-
----
-
-## Project Status
-
-MindHeaven is an evolving digital wellness project exploring how **AI and simple reflection tools** can be combined into a single user experience.
-
-The current concept focuses on four core experiences:
-
-**AI Companion · Mood Tracking · Journaling · Worry Jar**
-
----
-
-## Topics
-
-```text
-mental-wellness
-mental-health
-wellness
-self-care
-ai
-ai-companion
-aws
-aws-bedrock
-mood-tracker
-journaling
-worry-jar
-emotional-wellness
-digital-wellness
-web-app
-```
-
----
-
-## Disclaimer
-
-MindHeaven is a digital wellness project intended for everyday emotional reflection and self-care. It does not provide medical diagnosis, treatment, or emergency intervention.
-
----
-
-### A calmer space to pause, reflect, and take care of your mind.
+[Contributing](CONTRIBUTING.md) · [Report a security issue](SECURITY.md) · [Testing notes](docs/TEST_REPORT.md)
