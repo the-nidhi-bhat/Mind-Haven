@@ -2,23 +2,35 @@ import "server-only";
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 const output = z.string().trim().min(1).max(1800);
-export async function generate(message: string, signal: AbortSignal) {
+import type { Turn } from "./safety";
+export function configured() {
+  return (
+    process.env.GEMINI_ENABLED === "true" &&
+    !!process.env.GEMINI_API_KEY &&
+    !!process.env.GEMINI_MODEL
+  );
+}
+export async function generate(
+  message: string,
+  history: Turn[],
+  signal: AbortSignal,
+) {
   const apiKey = process.env.GEMINI_API_KEY;
   const model = process.env.GEMINI_MODEL;
-  if (
-    process.env.GEMINI_ENABLED !== "true" ||
-    !apiKey ||
-    !model ||
-    process.env.VERCEL
-  )
-    return null;
+  if (process.env.GEMINI_ENABLED !== "true" || !apiKey || !model) return null;
   const ai = new GoogleGenAI({
     apiKey,
     httpOptions: { timeout: 8000, retryOptions: { attempts: 1 } },
   });
   const result = await ai.models.generateContent({
     model,
-    contents: message,
+    contents: [
+      ...history.map((t) => ({
+        role: t.role === "user" ? "user" : "model",
+        parts: [{ text: t.content }],
+      })),
+      { role: "user", parts: [{ text: message }] },
+    ],
     config: {
       abortSignal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
       maxOutputTokens: 384,
