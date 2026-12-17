@@ -207,3 +207,155 @@ test("denied microphone keeps keyboard chat available", async ({ page }) => {
   await page.locator("#send-btn").click();
   await expect(page.locator(".bot-msg").last()).toContainText("Task Manager");
 });
+
+test.describe("individual tool controls", () => {
+  test("maze keyboard movement redraws the player", async ({ page }) => {
+    await page.goto("/maze-runner");
+    await expect(page.locator("body")).toHaveAttribute("data-theme", "light");
+    const tile = () =>
+      page
+        .locator("#canvas")
+        .evaluate((canvas) =>
+          Array.from(
+            (canvas as HTMLCanvasElement)
+              .getContext("2d")!
+              .getImageData(45, 45, 1, 1).data,
+          ),
+        );
+    const initial = await tile();
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(tile).not.toEqual(initial);
+  });
+  test("game controls and drawing tools", async ({ page }) => {
+    test.setTimeout(120000);
+    for (const [route, selector] of [
+      ["focus-dot", "#btn-fast"],
+      ["mandala-art", ".symmetry-btn:first-of-type"],
+      ["sand-draw", '[data-type="water"]'],
+      ["tap-breathe", "#btn-4-7-8"],
+      ["wave-painter", "#btn-energy"],
+      ["zen-garden", "#btn-erase"],
+    ]) {
+      await page.goto("/" + route);
+      if (route === "focus-dot")
+        await expect(page.locator("#gameArea .ball").first()).toBeAttached();
+      else if (route === "mandala-art" || route === "sand-draw")
+        await expect(page.locator("#canvas")).toHaveAttribute(
+          "width",
+          String(page.viewportSize()!.width),
+        );
+      else if (route === "zen-garden")
+        await expect
+          .poll(() =>
+            page
+              .locator("#canvas")
+              .evaluate(
+                (el) =>
+                  (el as HTMLCanvasElement)
+                    .getContext("2d")!
+                    .getImageData(1, 1, 1, 1).data[3],
+              ),
+          )
+          .toBeGreaterThan(0);
+      else
+        await expect(page.locator("html")).toHaveAttribute(
+          "data-theme",
+          /light|dark/,
+        );
+      const control = page.locator(selector).first();
+      await control.click();
+      await expect(control, route).toHaveClass(/active/);
+    }
+    await page.goto("/memory-flip");
+    await page.locator("#gameGrid .card").first().click();
+    await expect(page.locator("#gameGrid .flip")).toHaveCount(1);
+    await page.goto("/word-unwind");
+    await expect(page.locator("#scrambleWord")).not.toBeEmpty();
+    await page.locator(".hint-btn").click();
+    await expect(page.locator("#hintText")).not.toBeEmpty();
+  });
+  test("bubble, sequence and arithmetic games keep working without audio", async ({
+    page,
+  }) => {
+    await page.addInitScript(() =>
+      Object.defineProperty(window, "AudioContext", { value: undefined }),
+    );
+    await page.goto("/bubble-pop");
+    await page
+      .locator("#gameArea .bubble")
+      .first()
+      .dispatchEvent("pointerdown");
+    await expect(page.locator("#score")).toHaveText("1");
+    await page.goto("/echo-sequences");
+    await page.locator("#startBtn").click();
+    await expect(page.locator("#startBtn")).toBeHidden();
+    await page.goto("/math-harmony");
+    await expect(page.locator("#options button")).toHaveCount(4);
+    const [a, op, b] = (await page.locator("#problem").innerText()).split(" ");
+    const answer =
+      op === "+"
+        ? Number(a) + Number(b)
+        : op === "-"
+          ? Number(a) - Number(b)
+          : Number(a) * Number(b);
+    await page
+      .getByRole("button", { name: String(answer), exact: true })
+      .click();
+    await expect(page.locator("#score")).toHaveText("10");
+  });
+  test("healing plan, kindness and moments respond to a guest", async ({
+    page,
+  }) => {
+    await page.goto("/healing-journey");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    const week = page.locator("#weekContent");
+    const initial = await week.getAttribute("class");
+    await page.locator("#weekToggle").click();
+    await expect(week).not.toHaveAttribute("class", initial ?? "");
+    await page.goto("/kindness");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.locator(".complete-btn").click();
+    await expect(page.locator("#totalCount")).toHaveText("1");
+    await page.goto("/moments");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.locator("#momentInput").fill("A fictional garden");
+    await page.locator(".add-btn").click();
+    await expect(page.locator("#momentsList")).toContainText(
+      "A fictional garden",
+    );
+  });
+  test("music selection, yoga and settings", async ({ page }) => {
+    await page.goto("/music");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.getByText("Insomnia Relief", { exact: true }).first().click();
+    await expect(page.locator("#track-title")).toHaveText("Insomnia Relief");
+    await page.goto("/yoga");
+    await expect(page.locator("body")).toHaveAttribute("data-theme", "light");
+    await page.locator("#breathBtn").click();
+    await expect(page.locator("#breathBtn")).toHaveText("Stop");
+    await page.goto("/settings");
+    await expect(page.locator("#userEmail")).toHaveText("guest_user");
+  });
+  test("support links, login redirect and theme controls", async ({ page }) => {
+    await page.goto("/login");
+    await expect(page).toHaveURL(/journey$/);
+    await page.goto("/crisis");
+    await expect(page.locator('a[href^="tel:"]').first()).toHaveAttribute(
+      "href",
+      /^tel:\d+/,
+    );
+    for (const path of ["counselors", "positivity", "games"]) {
+      await page.goto("/" + path);
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-theme",
+        /light|dark/,
+      );
+      const initial = await page.locator("html").getAttribute("data-theme");
+      await page.locator("#themeToggle").click();
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-theme",
+        initial === "dark" ? "light" : "dark",
+      );
+    }
+  });
+});
