@@ -4,7 +4,27 @@ export function invoke(key: string, ...args: unknown[]) {
   const handler = Reflect.get(window, key);
   if (typeof handler === "function") handler(...args);
 }
-function load(src: string) {
+async function load(src: string) {
+  if (src.includes("/gsap/")) {
+    const { gsap } = await import("gsap");
+    Reflect.set(window, "gsap", gsap);
+    return;
+  }
+  if (src.endsWith("/chart.js")) {
+    const { default: Chart } = await import("chart.js/auto");
+    Reflect.set(window, "Chart", Chart);
+    return;
+  }
+  if (src.includes("/html2canvas/")) {
+    const { default: capture } = await import("html2canvas");
+    Reflect.set(window, "html2canvas", capture);
+    return;
+  }
+  if (src.includes("/canvas-confetti@")) {
+    const { default: confetti } = await import("canvas-confetti");
+    Reflect.set(window, "confetti", confetti);
+    return;
+  }
   return new Promise<void>((resolve) => {
     const script = document.createElement("script");
     script.src = src;
@@ -36,12 +56,17 @@ export function Controllers({ scripts }: { scripts: string[] }) {
             location.replace("/sign-in");
             return;
           }
+        } else if (
+          src === "/controllers/healing-journey.js" &&
+          !localStorage.mh_stress_assessment
+        ) {
+          return;
         } else if (src === "/controllers/sign-in.js") {
           const { setup } = await import("../lib/auth");
           setup();
         } else await load(src);
       }
-      document.dispatchEvent(new Event("haven-ready"));
+      document.dispatchEvent(new Event("haven-ready", { bubbles: true }));
       window.dispatchEvent(new Event("haven-loaded"));
     }
     void mount();
