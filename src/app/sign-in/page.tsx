@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
 import { Controllers } from "../Controllers";
-const scripts = [
-  "https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js",
-  "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js",
-  "/controllers/sign-in.js",
-];
+const scripts = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID
+  ? [
+      "https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js",
+      "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js",
+      "/controllers/sign-in.js",
+    ]
+  : ["/controllers/sign-in.js"];
 export default function Page() {
   return (
     <>
