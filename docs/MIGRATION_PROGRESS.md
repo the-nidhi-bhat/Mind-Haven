@@ -1,5 +1,18 @@
 # Migration progress
 
+The TypeScript source conversion supersedes the earlier 33-controller checkpoint. All 34 pages have TSX routes. The production source no longer loads scripts from public/controllers. See [source changes](MIGRATION_REPORT.md) and [test evidence](TEST_REPORT.md).
+
+## Open checks
+
+- Verify Firebase configuration and Google login on an authorized test domain.
+- Check microphone and audio behavior on real devices and test with online fonts and external media.
+- Review account data isolation and direct DOM rendering before using anything beyond fictional data.
+- Refresh academic PDF and Word drafts after acceptance. The current exports describe the earlier checkpoint.
+- Keep cloud chat off on public hosts. Verify the production environment separately.
+
+## Earlier checkpoint log
+
+
 - [x] Verified both upstream branches at c16c2a0f44256d95e80ea253c7c9ae68f2c2ee53. Main is unchanged.
 - [x] Matched the two source briefs by SHA-256. Found 143 baseline images and resumed missing captures from the original archive.
 - [ ] Check all viewport and theme combinations. Network resources are blocked in the capture harness.

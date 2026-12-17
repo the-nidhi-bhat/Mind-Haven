@@ -1,4 +1,15 @@
-# Test report
+# TypeScript conversion checks
+
+The candidate passed strict TypeScript, the Next.js production build, 16 Vitest tests and 22 Playwright tests across desktop and mobile Chromium. ESLint reported 91 warnings and zero errors. npm audit reported no vulnerabilities during this run.
+
+The browser suite used an isolated Chromium binary and blocked external requests. It covered page initialization, guest access, registration, returning login, local chat, home navigation and themes, stopping box breathing, wins, assessment back navigation, journal persistence and focus modes. The route sweep checks initialization, not every action. Browser downloads for Firefox and WebKit were unavailable, so their earlier results do not cover the new source.
+
+A separate comparison captured 34 pages at five widths in light and dark preferences. All 340 captures matched the original dimensions. Pixel differences remain. The login redirect lost the test fixture’s theme query, and the landing heading wrapped differently in the offline browser. Motion, chat timing, fonts, random content and external embeds also affect comparisons. The [original comparison table](UI_COMPARISON.md) documents an earlier build. Verify with online assets before release.
+
+Live Firebase, live Gemini, actual microphone input, hosted media and production deployment were outside this local run. See the [release checklist](MIGRATION_PROGRESS.md).
+
+## Earlier checkpoint
+
 
 | Check | Local result | Scope |
 |---|---|---|

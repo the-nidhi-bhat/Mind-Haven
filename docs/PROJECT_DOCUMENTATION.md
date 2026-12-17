@@ -108,7 +108,7 @@ Storage belongs to an origin and browser profile. Remember Me chooses persistent
 
 ## 25. Frontend implementation
 
-React handles markup and routes. Client effects load transitional controllers. The original global CSS is retained for fidelity. Changes to asset loading need comparison on an online browser.
+React handles markup and routes. Client effects initialize typed feature modules. The original global CSS is retained for fidelity. Changes to asset loading need comparison on an online browser.
 
 ## 26. Backend implementation
 
@@ -152,11 +152,11 @@ The page conversion and mocked endpoint demonstrate that provider access can rem
 
 ## 34. Limitations
 
-Remaining JavaScript controllers, shared browser records, network media, microphone permissions and absent Firebase settings constrain release confidence. A public deployment has not been verified.
+Imperative DOM updates, shared browser records, network media, microphone permissions and absent Firebase settings constrain release confidence. A public deployment has not been verified.
 
 ## 35. Future scope
 
-Finish controller conversion and ownership checks, repeat comparisons after fixes, test on real voice hardware and verify the deployment domain before authenticating.
+Review event cleanup and ownership checks, repeat comparisons after fixes, test on real voice hardware and verify the deployment domain before authenticating.
 
 ## 36. Conclusion
 

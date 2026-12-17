@@ -1,6 +1,6 @@
 # Architecture
 
-React renders the route markup. The client bootstrap currently loads original browser controllers in order and signals readiness after mounting. Most navigation uses a fresh document. This limits shared state but leaves substantial JavaScript to migrate. The following diagrams detail the boundaries shown in the [overview](../README.md).
+React renders TSX pages. The landing page, theme control and box breathing exercise use React state or external store subscriptions. Other routes use typed feature modules with direct imports. A route mounts its interaction module once after rendering and calls its returned actions from React event handlers. Browser-only modules still manipulate elements, timers, canvas and audio directly. Most navigation uses a fresh document to isolate page listeners. Refactor those listeners with explicit teardown before enabling persistent client-side navigation everywhere.
 
 ## Message decisions
 

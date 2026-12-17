@@ -99,15 +99,15 @@ Open http://localhost:3000. Leave Gemini disabled. Use fictional information onl
 | Layer | Tools |
 |---|---|
 | UI | Next.js 16, React 19, TypeScript 5, original CSS |
-| Browser behavior | Typed login, React events and transitional JavaScript controllers |
+| Browser behavior | Typed feature modules, React event handlers and browser APIs |
 | Server | Node 24, Zod 4, Google Gen AI SDK 3 |
 | Checks | Vitest, Playwright, ESLint, Prettier, GitHub Actions |
 
-The original files remain available during migration. Routes and the API live in `src/app`, auth and generation in `src/lib`, styles and transitional scripts in `public`, and checks in `tests`.
+The 34 pages use TSX. Routes and the chat API live in `src/app`. Page interactions live in `src/features`, and shared session, storage and chat logic lives in `src/lib`. The original styles remain in `public`. Old HTML bookmarks redirect to App Router routes. See the [migration report](docs/MIGRATION_REPORT.md) for the source audit and the [recovery guide](docs/ROLLBACK.md) for the original site.
 
 ## Validation
 
-Run `npm run typecheck`, `npm run lint`, `npm test` and `npm run build`. Use `npm run start` for production-mode browsing. Install browsers with `npx playwright install chromium firefox webkit`, then run `npm run test:e2e`. Use `npm run format:check` to inspect formatting and `npm run format` to apply it.
+Run `npm run check:source` to detect legacy files or references. Run `npm run typecheck`, `npm run lint`, `npm test` and `npm run build`. Use `npm run start` for production-mode browsing. Install browsers with `npx playwright install chromium firefox webkit`, then run `npm run test:e2e`. Use `npm run format:check` to inspect formatting and `npm run format` to apply it.
 
 ## Release and privacy
 
@@ -117,4 +117,6 @@ Email accounts are local demonstrations. GitHub and reset links simulate success
 
 ## Credits and license
 
-See [repository contributors](https://github.com/the-nidhi-bhat/Mind-Haven/graphs/contributors). The baseline contains no license file. No new license is assigned.
+See [repository contributors](https://github.com/the-nidhi-bhat/Mind-Haven/graphs/contributors). The [MIT license](LICENSE) covers original college project code that contributors have authority to license. Third-party media, fonts, libraries, marks and hosted services remain subject to their own terms. The separate startup implementation is outside this repository.
+
+[Contributing](CONTRIBUTING.md) · [Report a security issue](SECURITY.md) · [Testing notes](docs/TEST_REPORT.md)

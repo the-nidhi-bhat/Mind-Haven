@@ -32,11 +32,11 @@ Run npm ci and npm run build while connected. Start npm run start and open local
 
 1. **What renders the pages?** Next.js App Router maps page.tsx files to React routes.
 2. **Why TypeScript?** It checks component, account and API contracts before deployment.
-3. **What remains in JavaScript?** Transitional browser controllers in public/controllers implement many interactions.
+3. **What runs in the browser?** We write the application in TypeScript and TSX. Next.js compiles the browser code to JavaScript. CSS preserves the visual design.
 4. **Why preserve CSS?** Existing selectors, breakpoints and theme variables encode the approved design.
 5. **How do old links work?** Next configuration redirects legacy HTML paths.
 6. **What is hydration?** React attaches behavior to the server-rendered markup.
-7. **Why use effects?** Browser controllers need mounted elements and access to window.
+7. **Why use effects?** Code that needs browser APIs or an existing canvas runs after the component mounts.
 8. **What does Remember Me change?** It selects localStorage instead of sessionStorage for identity.
 9. **How are passwords checked?** Web Crypto derives a PBKDF2 verifier using a random salt and 600,000 iterations.
 10. **Why salt each verifier?** Equal passwords should produce distinct stored values.
