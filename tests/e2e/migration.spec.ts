@@ -183,26 +183,10 @@ test("meditation audio controls handle playback and pause", async ({
   await page.locator("#musicToggle").click();
   await expect(page.locator("#bgMusic")).toHaveAttribute("data-playing", "no");
 });
-test("denied microphone keeps keyboard chat available", async ({ page }) => {
-  await page.addInitScript(() => {
-    class Denied {
-      onerror?: (e: { error: string }) => void;
-      start() {
-        this.onerror?.({ error: "not-allowed" });
-      }
-      abort() {}
-    }
-    Object.defineProperty(window, "SpeechRecognition", { value: Denied });
-  });
+test("text-only chat keeps local commands", async ({ page }) => {
   await page.goto("/chatbot");
   await expect(page.locator(".bot-msg")).toHaveCount(3);
-  let notice = "";
-  page.once("dialog", async (dialog) => {
-    notice = dialog.message();
-    await dialog.dismiss();
-  });
-  await page.locator("#mic-btn").click();
-  await expect.poll(() => notice).toContain("Microphone access blocked");
+  await expect(page.locator("#mic-btn")).toHaveCount(0);
   await page.locator("#user-input").fill("show tasks");
   await page.locator("#send-btn").click();
   await expect(page.locator(".bot-msg").last()).toContainText("Task Manager");
@@ -358,4 +342,42 @@ test.describe("individual tool controls", () => {
       );
     }
   });
+});
+
+test("chat requests consent, retries and carries only successful turns", async ({
+  page,
+}) => {
+  let posts = 0;
+  const contexts: unknown[] = [];
+  await page.route("**/api/chat", async (route) => {
+    if (route.request().method() === "GET")
+      return route.fulfill({ json: { available: true } });
+    posts++;
+    contexts.push(route.request().postDataJSON().history);
+    return posts === 1
+      ? route.fulfill({ status: 503, json: { success: false } })
+      : route.fulfill({ json: { source: "gemini", reply: "Answer " + posts } });
+  });
+  await page.goto("/chatbot");
+  await expect(page.locator(".bot-msg")).toHaveCount(3);
+  const send = async (message: string, answer: string) => {
+    await page.locator("#user-input").fill(message);
+    await page.locator("#send-btn").click();
+    await expect(page.locator(".bot-msg").last()).toContainText(answer);
+  };
+  page.once("dialog", (d) => d.dismiss());
+  await send("Test prompt", "Nothing sent");
+  expect(posts).toBe(0);
+  page.on("dialog", (d) => d.accept());
+  await send("Plan for a robot", "unavailable");
+  await send("Plan for a robot", "Answer 2");
+  await send("In Hindi please", "Answer 3");
+  expect(contexts).toEqual([
+    [],
+    [],
+    [
+      { role: "user", content: "Plan for a robot" },
+      { role: "assistant", content: "Answer 2" },
+    ],
+  ]);
 });

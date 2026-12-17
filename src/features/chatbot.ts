@@ -1,33 +1,9 @@
-import * as dictionary from "../lib/dictionary";
 import * as safetyRules from "../lib/safety";
 import { element } from "../lib/session";
 import { currentRecords } from "../lib/session";
 export function mount() {
   const records = currentRecords();
   const ready: Array<() => void> = [];
-  // --- 1. INITIALIZE SYSTEM ---
-  const synth = window.speechSynthesis;
-  type Recognizer = new () => {
-    lang: string;
-    continuous: boolean;
-    interimResults: boolean;
-    onstart: () => void;
-    onend: () => void;
-    onresult: (e: { results: { transcript: string }[][] }) => void;
-    onerror: (e: { error: string }) => void;
-    start(): void;
-    abort(): void;
-  };
-  const speech = window as Window & {
-    SpeechRecognition?: Recognizer;
-    webkitSpeechRecognition?: Recognizer;
-  };
-  const SpeechRecognition =
-    speech.SpeechRecognition ?? speech.webkitSpeechRecognition;
-  // Do not create 'recognition' immediately here if you want to handle errors/restart per session
-  // But maintaining a global instance is fine if we handle hooks correctly.
-  const recognition = SpeechRecognition ? new SpeechRecognition() : null;
-
   // --- CONVERSATION STATE MANAGEMENT ---
   type Riddle = { q: string; a: string };
   const conversationState: {
@@ -91,7 +67,6 @@ export function mount() {
     habits: string[];
     ideas: string[];
     offline: string[];
-    voiceNotes: { content: string; date: string }[];
     history: string[];
     currentTheme: string;
   } = {
@@ -100,7 +75,6 @@ export function mount() {
     habits: [], // ['Drink water', 'Exercise']
     ideas: [], // ['App idea', 'Painting concept']
     offline: [], // ['Gym at 5pm', 'Doctor at 10am']
-    voiceNotes: [], // transcribed voice notes
     history: [], // ['User: Hello', 'Bot: Hi'] - History Log
     currentTheme: "default", // 'theme-ocean', 'theme-forest', etc.
   };
@@ -124,51 +98,6 @@ export function mount() {
     records.setItem("lifeArchitectState", JSON.stringify(lifeArchitectState));
   }
 
-  function addToHistory(speaker: string, text: string) {
-    const timestamp = new Date().toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-    lifeArchitectState.history.push(`[${timestamp}] ${speaker}: ${text}`);
-    if (lifeArchitectState.history.length > 50)
-      lifeArchitectState.history.shift(); // Keep last 50
-    saveLifeState();
-  }
-
-  // Ensure voice is ready
-  if (recognition) {
-    recognition.lang = "en-US";
-    recognition.continuous = false; // Capture single sentence usually safer
-    recognition.interimResults = false;
-
-    recognition.onstart = () => {
-      const micBtn = element<HTMLButtonElement>("mic-btn");
-      if (micBtn) micBtn.classList.add("listening"); // Add visual cue if css supports
-    };
-
-    recognition.onend = () => {
-      const micBtn = element<HTMLButtonElement>("mic-btn");
-      if (micBtn) micBtn.classList.remove("listening");
-    };
-
-    recognition.onresult = (event) => {
-      const transcript = event.results[0][0].transcript;
-      const inputField = element<HTMLInputElement>("user-input");
-      if (inputField) {
-        inputField.value = transcript;
-        handleSendMessage(); // Auto-send or let user send? User said "work properly", auto-send feels magical.
-      }
-    };
-
-    recognition.onerror = (event) => {
-      console.error("Speech recognition error", event.error);
-      if (event.error === "not-allowed") {
-        alert("Microphone access blocked. Please check your browser settings.");
-      }
-    };
-  }
-
-  // --- CONSENT KEYWORDS ---
   const yesKeywords = [
     "yes",
     "yeah",
@@ -193,29 +122,13 @@ export function mount() {
     "theek hai",
     "chalo",
   ];
-  const noKeywords = [
-    "no",
-    "nope",
-    "nah",
-    "not now",
-    "maybe later",
-    "skip",
-    "no thanks",
-    "not really",
-    "i'm fine",
-    "nahin",
-    "nahi",
-    "mat",
-    "rehne do",
-  ];
-
   // --- 2. FEATURE IMPLEMENTATIONS ---
 
   const features: Record<
     string,
     {
       name: string;
-      trigger?: string[];
+
       steps?: string[];
       prompt?: string;
       content?: string[];
@@ -237,20 +150,6 @@ export function mount() {
         "Breathe OUT... 1... 2... 3... 4... 5... 6... 🍃",
         "Wonderful! 🌿 You've completed the breathing exercise. How do you feel now? Take your time to respond.",
       ],
-      trigger: [
-        "tired",
-        "stressed",
-        "anxious",
-        "panicking",
-        "overwhelmed",
-        "can't breathe",
-        "heart racing",
-        "pressure",
-        "nervous",
-        "exhausted",
-        "drained",
-        "burnt out",
-      ],
     },
 
     // ✍️ WRITING/JOURNALING FEATURE
@@ -264,19 +163,6 @@ export function mount() {
         "That took courage to write 🌸 I'm grateful you shared. You're not alone in this.",
         "Thank you for opening up 🌿 Your words matter, and so do your feelings.",
         "I appreciate you sharing that 💛 Sometimes putting feelings into words helps us process them.",
-      ],
-      trigger: [
-        "sad",
-        "lonely",
-        "empty",
-        "hopeless",
-        "depressed",
-        "crying",
-        "worthless",
-        "lost",
-        "numb",
-        "feeling alone",
-        "no one understands",
       ],
     },
 
@@ -292,15 +178,6 @@ export function mount() {
         "Almost there! Finally, name 1 thing you can TASTE 👅\n\n(Or take a sip of water and notice how it feels)",
         "You did it! 🌟 The 5-4-3-2-1 grounding exercise is complete. You are HERE, in this moment, and you are SAFE. How do you feel now?",
       ],
-      trigger: [
-        "panic",
-        "panicking",
-        "scared",
-        "losing control",
-        "overwhelmed",
-        "breaking down",
-        "can't breathe",
-      ],
     },
 
     // 🌄 VISUALIZATION FEATURE
@@ -314,14 +191,6 @@ export function mount() {
         "Look around this peaceful place 🌴\n\nThe sky is a beautiful blue, seagulls call in the distance...",
         "You are completely safe here 🤍\n\nThis is YOUR peaceful place. You can return here anytime you need calm...",
         "Now, slowly, gently, bring your attention back 🌸\n\nWiggle your fingers and toes... Take a deep breath... And when you're ready, open your eyes.\n\nHow do you feel?",
-      ],
-      trigger: [
-        "mentally tired",
-        "need to relax",
-        "exhausted",
-        "drained",
-        "want peace",
-        "need calm",
       ],
     },
 
@@ -338,15 +207,6 @@ export function mount() {
         "Your face is peaceful... jaw unclenched... eyes soft 😌\n\nYou are safe. You are calm. You are ready for rest...",
         "If thoughts come, let them float by like clouds ☁️\n\nYou don't need to hold onto them tonight...\n\nGoodnight 🌙 Sweet dreams.",
       ],
-      trigger: [
-        "can't sleep",
-        "insomnia",
-        "late night",
-        "night thoughts",
-        "want to sleep",
-        "need rest",
-        "bed time",
-      ],
     },
 
     // 😡 ANGER RELEASE FEATURE
@@ -361,17 +221,6 @@ export function mount() {
         "Step 5: One more breath 🍃\n\nInhale slowly... and exhale all that heat... let it go...",
         "You've released some of that energy safely 🌿\n\nIt's okay to feel angry—it's a valid emotion. Would you like to talk about what's bothering you, or do another round?",
       ],
-      trigger: [
-        "angry",
-        "furious",
-        "rage",
-        "mad",
-        "pissed",
-        "irritated",
-        "frustrated",
-        "fed up",
-        "had enough",
-      ],
     },
 
     // 📖 STORIES FEATURE
@@ -382,7 +231,6 @@ export function mount() {
         "Imagine a small paper boat floating down a gentle stream ⛵. The water carries it effortlessly, around smooth stones and under leafy branches. The boat doesn't worry about where it's going; it just trusts the flow. It glides peacefully, rocking softly with the ripples. You can be like that boat—trusting, floating, and safe in the flow of life.",
         "High up in the mountains, there is a silent lake 🏔️. The water is so still it looks like a mirror, reflecting the blue sky and fluffy clouds. No matter how strong the wind blows, the deep water remains calm and undisturbed. Within you, there is also a place of deep stillness, a quiet lake where you can always find peace.",
       ],
-      trigger: ["story", "stories", "tale"],
     },
 
     // 🎮 GAMES FEATURE (Riddles)
@@ -410,7 +258,6 @@ export function mount() {
           a: "fire",
         },
       ],
-      trigger: ["game", "riddle", "play", "bored"],
     },
 
     // 🧘 YOGA FEATURE
@@ -424,7 +271,6 @@ export function mount() {
         "Step 4: Child's Pose 👶\nSit back on your heels, joyful stretch forward... Relax... Chuu~",
         "Great job! You are flexible like a Pikachu! ⚡ How do you feel?",
       ],
-      trigger: ["yoga", "stretch", "flexible", "body"],
     },
 
     // 🏃 EXERCISE FEATURE
@@ -438,137 +284,9 @@ export function mount() {
         "Step 4: Deep Squats 🏋️\nDown... and Up! Strong legs like Pikachu! Chuu~",
         "Pikaaaa! You did it! So strong! 💪 How's your energy now?",
       ],
-      trigger: ["exercise", "workout", "gym", "fitness", "move"],
     },
   };
 
-  // --- 3. THE CORE ENGINE ---
-  function getChatbotResponse(userInput: string) {
-    const cleanInput = userInput.toLowerCase().trim();
-
-    // --- CHECK FOR YES/NO RESPONSE FIRST ---
-    if (conversationState.awaitingConsent) {
-      const isYes = yesKeywords.some((word) => cleanInput.includes(word));
-      const isNo = noKeywords.some((word) => cleanInput.includes(word));
-
-      if (isYes) {
-        return startFeature(conversationState.lastOffer ?? "");
-      } else if (isNo) {
-        conversationState.awaitingConsent = false;
-        conversationState.lastOffer = null;
-        return getNoResponse();
-      }
-    }
-
-    // --- CHECK IF USER IS IN ACTIVE FEATURE ---
-    if (conversationState.currentFeature) {
-      return handleActiveFeature(userInput);
-    }
-
-    const match = dictionary.lookup(cleanInput);
-    if (match) {
-      const { bestMatch, matchedCategory, response } = match;
-      // Feature Offer
-      const featureOffer = checkForFeatureOffer(bestMatch, matchedCategory);
-      if (featureOffer) {
-        // SMART START: If the user explicitly ASKED for it (e.g. "Tell me a story", "Play game"), start immediately.
-        // We assume longer keywords (3+ words) or specific verbs imply consent.
-        const directStartVerbs = [
-          "tell",
-          "play",
-          "start",
-          "do",
-          "give",
-          "show",
-          "begin",
-          "let's",
-          "lets",
-        ];
-        const isDirectCommand =
-          directStartVerbs.some((v) => bestMatch.startsWith(v)) ||
-          bestMatch.length > 15 ||
-          cleanInput.includes("want to");
-
-        if (isDirectCommand) {
-          // Return the response preamble + the feature content immediately
-          // We need to bypass the consent state and just call startFeature
-          const featureStartText = startFeature(featureOffer);
-          return response + "\n\n" + featureStartText;
-        } else {
-          conversationState.awaitingConsent = true;
-          conversationState.lastOffer = featureOffer;
-          return response + "\n\n" + getConsentQuestion(featureOffer);
-        }
-      }
-
-      return response;
-    }
-
-    // --- FALLBACK ---
-    return (
-      dictionary.fallbackResponse || "Pika pika? I'm listening... Chuu~ 🌿"
-    );
-  }
-
-  // --- CHECK WHICH FEATURE TO OFFER ---
-  function checkForFeatureOffer(keyword: string, category: string) {
-    const lowerKeyword = keyword.toLowerCase();
-
-    // Check each feature's trigger keywords
-    for (const featureName in features) {
-      const feature = features[featureName];
-      if (
-        feature.trigger &&
-        feature.trigger.some(
-          (t) => lowerKeyword.includes(t) || t.includes(lowerKeyword),
-        )
-      ) {
-        return featureName;
-      }
-    }
-
-    // Category-based feature mapping
-    const categoryFeatureMap: Record<string, string | null> = {
-      mildStress: "breathing",
-      highStress: "grounding",
-      lowMood: "writing",
-      anger: "angerRelease",
-      sleep: "sleepSupport",
-      story: "stories",
-      game: "games",
-      yoga: "yoga",
-      exercise: "exercise",
-      affirmation: null, // No interactive feature, just text
-      motivation: null, // No interactive feature, just text
-    };
-
-    return categoryFeatureMap[category] || null;
-  }
-
-  // --- GET CONSENT QUESTION ---
-  function getConsentQuestion(featureName: string) {
-    const questions: Record<string, string> = {
-      breathing:
-        "Pika? Would you like to try a breathing exercise? (Yes / No) 🌬️",
-      writing:
-        "Chuu~ Want to write down your thoughts? It helps! (Yes / No) 📝",
-      grounding:
-        "Pika pika! Shall we do a grounding exercise to feel safe? (Yes / No) 🌿",
-      visualization:
-        "Pika! Want to imagine a happy place together? (Yes / No) 🌄",
-      sleepSupport: "Pika... sleepy? Want me to help you rest? (Yes / No) 🌙",
-      angerRelease: "Chuuuu! Want to release that anger safely? (Yes / No) 🔥",
-      stories: "Pika pika! Want to hear a calming story? (Yes / No) 📖",
-      games: "Pika! Want to play a riddle game? (Yes / No) 🎮",
-      yoga: "Pika! Want to stretch with some Yoga? (Yes / No) 🧘",
-      exercise: "Pika Chuu! Want to do a quick workout? (Yes / No) 🏃",
-    };
-    return (
-      questions[featureName] || "Pika? Want to try an activity? (Yes / No)"
-    );
-  }
-
-  // --- START A FEATURE ---
   function startFeature(featureName: string) {
     const feature = features[featureName];
     if (!feature) {
@@ -655,9 +373,11 @@ export function mount() {
       ) {
         const story =
           feature.content![Math.floor(Math.random() * feature.content!.length)];
-        return story + "\n\n(Say 'stop' when you're done listening)";
+        return story + "\n\n(Say 'stop' when you're done reading)";
       }
-      return endFeature("Pika! I'm glad you listened. How do you feel now? 🌸");
+      return endFeature(
+        "Pika! I'm glad you read along. How do you feel now? 🌸",
+      );
     }
 
     // Handle Games (Riddles)
@@ -767,83 +487,6 @@ export function mount() {
     return message;
   }
 
-  // --- GET NO RESPONSE ---
-  function getNoResponse() {
-    const noResponses = [
-      "Pika! That's okay 🌿 I'm here if you need me! Chuu~",
-      "No problem! Pika pika 💙 What else is on your mind?",
-      "Okay! Pika! I'm listening... 🌸",
-      "Pika... understood! 💛 We can just talk!",
-      "Chuu~ Okay! Let me know if you need anything else! ✨",
-    ];
-    return noResponses[Math.floor(Math.random() * noResponses.length)];
-  }
-
-  // --- 4. THE SPEAK FUNCTION ---
-  function speak(text: string) {
-    if (!synth) return;
-    // Cancel currently playing audio to avoid overlap
-    if (synth.speaking) synth.cancel();
-
-    // Clean text for speech (remove emojis somewhat, and repeated chars)
-    // Remove complex emojis range
-    const cleanText = text
-      .replace(/([#*]+)/g, "") // remove markdown
-      .replace(/[^\x00-\x7F]/g, "") // simple way to remove all non-ascii including emojis
-      .replace(/\n+/g, ". ");
-
-    if (!cleanText.trim()) return;
-
-    const utterThis = new SpeechSynthesisUtterance(cleanText);
-
-    // VOICE SELECTION
-    let voices = synth.getVoices();
-
-    // Function to select voice
-    const selectVoice = () => {
-      voices = synth.getVoices();
-
-      // Priority: Female/Neural -> Google -> Microsoft -> Any English
-      const priorities: ((v: SpeechSynthesisVoice) => boolean)[] = [
-        (v) => v.name.includes("Google US English"),
-        (v) => v.name.includes("Female"),
-        (v) => v.name.includes("Zira"),
-        (v) => v.lang === "en-US",
-        (v) => v.lang.startsWith("en"),
-      ];
-
-      let chosenVoice = null;
-      for (const check of priorities) {
-        chosenVoice = voices.find(check);
-        if (chosenVoice) break;
-      }
-
-      if (chosenVoice) {
-        utterThis.voice = chosenVoice;
-      } else {
-      }
-
-      // PARAMETERS - FIX: PITCH MUST BE 0-2 (1 is default)
-      utterThis.pitch = 1.3; // Slightly higher for "Pikachu" vibe but valid
-      utterThis.rate = 1.1; // Slightly faster
-
-      synth.speak(utterThis);
-    };
-
-    if (voices.length === 0) {
-      // Voices not loaded yet
-      synth.onvoiceschanged = () => {
-        // Avoid multiple triggers
-        synth.onvoiceschanged = null;
-        selectVoice();
-      };
-    } else {
-      selectVoice();
-    }
-  }
-
-  // --- 5. THE INTERFACE CONNECTION ---
-
   let busy = false;
   async function handleProcessInput(userText: string) {
     const container = element("chat-container");
@@ -863,60 +506,105 @@ export function mount() {
     bubble(true, userText);
     const typing = bubble(false, "…");
     try {
-      const safety = safetyRules;
-      let reply = safety.urgent(userText) ? safety.safetyReply : null;
-      if (
-        !reply &&
-        (conversationState.currentFeature || conversationState.awaitingConsent)
-      )
-        reply = getChatbotResponse(userText);
-      if (!reply) reply = processLifeArchitectCommand(userText);
-      if (
-        !reply &&
-        ["127.0.0.1", "localhost"].includes(location.hostname) &&
-        safety.demoQuestions.some((q) => q === userText) &&
-        navigator.onLine &&
-        confirm(
-          "Adult demonstration only. Send this fictional question to Google Gemini? Unpaid requests may be reviewed. Do not share private information.",
+      let reply: string | null = null;
+      const command = userText.trim().toLowerCase();
+      const aliases: Record<string, string> = {
+        "6": "breathing",
+        "2": "stories",
+        "3": "games",
+        "4": "yoga",
+        "5": "exercise",
+        "7": "grounding",
+        "8": "writing",
+        breathe: "breathing",
+        "breathing exercises": "breathing",
+        journaling: "writing",
+        journal: "writing",
+        story: "stories",
+        "read stories": "stories",
+        "play games": "games",
+        "do yoga": "yoga",
+        "sleep support": "sleepSupport",
+        "anger release": "angerRelease",
+      };
+      const activity = Object.hasOwn(aliases, command)
+        ? aliases[command]
+        : command;
+      if (safetyRules.urgent(userText)) {
+        history = [];
+        reply = safetyRules.safetyReply;
+      } else if (conversationState.currentFeature)
+        reply = handleActiveFeature(userText);
+      else if (Object.hasOwn(features, activity))
+        reply = startFeature(activity);
+      else if (
+        /^(?:add |put |track |book |save idea |show tasks$|task manager$|my schedule$|day planner$|habit tracker$|offline section$|offline booking$|idea vault$|dashboard$|show all$)/i.test(
+          command,
         )
-      ) {
-        try {
-          const res = await fetch("/api/chat", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ message: userText, adultDemoConsent: true }),
-            signal: AbortSignal.timeout(9500),
-          });
-          const data = await res.json();
-          if (data.source === "gemini" && typeof data.reply === "string")
-            reply = data.reply;
-        } catch {}
-      }
-      if (!reply) reply = getChatbotResponse(userText);
-      await new Promise((resolve) => window.setTimeout(resolve, 500));
+      )
+        reply = processLifeArchitectCommand(userText);
+      if (!reply) reply = await ask(userText.trim());
       bubble(false, reply);
-      speak(reply);
     } finally {
       typing.remove();
       busy = false;
     }
   }
+  let history: safetyRules.Turn[] = [];
+  async function ask(message: string) {
+    if (!navigator.onLine)
+      return "Offline. Reconnect and resend to try Gemini. Activities still work here.";
+    if (safetyRules.restricted(message)) return safetyRules.privacyNotice;
+    try {
+      const options = {
+        cache: "no-store" as const,
+        redirect: "error" as const,
+      };
+      const status = await fetch("/api/chat", {
+        ...options,
+        signal: AbortSignal.timeout(6000),
+      });
+      if (!status.ok || !(await status.json()).available)
+        return safetyRules.unavailable;
+      if (
+        !confirm(
+          "Private developer demo only. Confirm you are 18+, in India, and using fictional, non-sensitive text. Send this message and up to two recent Gemini exchanges to Google? Free-tier content may be reviewed by people and used to improve products. Cancel to keep it local.",
+        )
+      ) {
+        history = [];
+        return "Nothing sent to Gemini.";
+      }
+      const res = await fetch("/api/chat", {
+        ...options,
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(12000),
+        body: JSON.stringify({ message, history, adultDemoConsent: true }),
+      });
+      if (res.status === 429)
+        return "Request limit reached. Wait a minute and resend.";
+      const data = await res.json();
+      if (
+        res.ok &&
+        data.source === "gemini" &&
+        typeof data.reply === "string"
+      ) {
+        history.push(
+          { role: "user", content: message.slice(0, 180) },
+          { role: "assistant", content: data.reply.slice(0, 180) },
+        );
+        history = history.slice(-4);
+        return data.reply as string;
+      }
+    } catch {}
+    return safetyRules.unavailable;
+  }
   window.addEventListener("pagehide", () => {
-    recognition?.abort();
-    synth?.cancel();
+    history = [];
   });
-  // --- LIFE ARCHITECT PARSER ---
   function processLifeArchitectCommand(input: string) {
     const cleanInput = input.trim();
     const lowerInput = cleanInput.toLowerCase();
-
-    // 1. HELP / HEALING
-    if (
-      lowerInput.includes("healing") ||
-      lowerInput.includes("mental health")
-    ) {
-      return "🌿 **Healing & Mindfulness**\n\nI can help you with:\n- **Mood Tracking** (How are you feeling?)\n- **Gratitude Journaling** (Type 'I am grateful for...')\n- **Breathing Exercises** (Type 'breathe')\n- **Venting** (Just start typing)\n\nWhat do you need right now?";
-    }
 
     // 2. TASK MANAGER / BUCKET LIST
     // Trigger: "Add [X] to my bucket list"
@@ -1033,30 +721,6 @@ export function mount() {
       );
     }
 
-    // 7. VOICE NOTES
-    if (
-      lowerInput.includes("voice note") ||
-      lowerInput.includes("record note")
-    ) {
-      if (lowerInput.includes("save") || lowerInput.includes("add")) {
-        const note = cleanInput
-          .replace(/save/i, "")
-          .replace(/add/i, "")
-          .replace(/voice note/i, "")
-          .replace(/note/i, "")
-          .trim();
-        if (note) {
-          lifeArchitectState.voiceNotes.push({
-            content: note,
-            date: new Date().toLocaleString(),
-          });
-          saveLifeState();
-          return `🎤 Saved your **Voice Note**: "${note}"\n\nYou can see it in your Voice Vault!`;
-        }
-      }
-      return "🎤 **Voice Notes**\n\nI can record your thoughts! Just say 'Save voice note [Your Message]' or 'Take a voice note'. (Transcriped via mic)";
-    }
-
     // 8. SHOW DASHBOARD / POPUP
     if (
       lowerInput.includes("task manager") ||
@@ -1090,10 +754,6 @@ export function mount() {
     renderList("popup-habits-list", lifeArchitectState.habits);
     renderList("popup-ideas-list", lifeArchitectState.ideas);
     renderList("popup-offline-list", lifeArchitectState.offline);
-    renderList(
-      "popup-voice-list",
-      lifeArchitectState.voiceNotes.map((n) => `${n.content} (${n.date})`),
-    );
 
     popup.classList.remove("hidden");
   }
@@ -1129,21 +789,6 @@ export function mount() {
     inputField.value = "";
   }
 
-  // Mic Trigger
-  function startListening() {
-    if (recognition) {
-      try {
-        recognition.start();
-      } catch (e) {
-        console.error("Already engaged", e);
-        // Maybe stop and restart?
-      }
-    } else {
-      alert("Your browser does not support voice input.");
-    }
-  }
-
-  // --- 8. STARTUP GREETING ---
   ready.push(function () {
     const chatContainer = element("chat-container");
     if (chatContainer) {
@@ -1151,37 +796,30 @@ export function mount() {
       const greeting =
         "Pika Pika! 👋 I am Pikachu! How are you feeling today? ✨";
       const menu =
-        "Here is what we can do together:\n\n1. 🗣️ **Chat with me**\n2. 📖 **Listen to Stories**\n3. 🎮 **Play Games**\n4. 🧘 **Do Yoga**\n5. 🏃 **Exercise**\n6. 🌬️ **Breathing Exercises**\n7. 🌿 **Grounding**\n8. ✍️ **Journaling**\n\nJust type what you want! Chuu~";
-
-      const fullMessage = greeting + "\n\n" + menu;
+        "Here is what we can do together:\n\n1. 💬 **Chat with me**\n2. 📖 **Read Stories**\n3. 🎮 **Play Games**\n4. 🧘 **Do Yoga**\n5. 🏃 **Exercise**\n6. 🌬️ **Breathing Exercises**\n7. 🌿 **Grounding**\n8. ✍️ **Journaling**\n\nJust type what you want! Chuu~";
 
       // Display in Chat
       // We use innerHTML += to append, ensuring we catch the user's eye
-      chatContainer.innerHTML += `<div class="bot-msg"><b>Bot:</b> ${greeting}</div>`;
+      chatContainer.insertAdjacentHTML(
+        "beforeend",
+        `<div class="bot-msg"><b>Bot:</b> ${greeting}</div>`,
+      );
 
       // Slight delay for the menu to appear 'naturally' or just append it immediately.
       window.setTimeout(() => {
         const formattedMenu = menu.replace(/\n/g, "<br>");
-        chatContainer.innerHTML += `<div class="bot-msg"><b>Bot:</b> ${formattedMenu}</div>`;
+        chatContainer.insertAdjacentHTML(
+          "beforeend",
+          `<div class="bot-msg"><b>Bot:</b> ${formattedMenu}</div>`,
+        );
         chatContainer.scrollTop = chatContainer.scrollHeight;
       }, 500);
-
-      // Speak the greeting and menu
-      // Trigger speech (might be blocked by autoplay policy)
-      window.setTimeout(() => speak(greeting + ". " + menu), 1000);
     }
 
     // Theme Init
     initTheme();
   });
 
-  // --- CLEANUP ON EXIT ---
-  window.addEventListener("beforeunload", () => {
-    if (window.speechSynthesis) {
-      window.speechSynthesis.cancel();
-    }
-  });
-
   ready.forEach((fn) => fn());
-  return { closePopup, handleSendMessage, startListening };
+  return { closePopup, handleSendMessage };
 }
