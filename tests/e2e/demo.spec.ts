@@ -49,3 +49,21 @@ test("local chat handles markup as text", async ({ page }) => {
   await expect(page.locator(".user-msg")).toContainText("<b>hello</b>");
   await expect(page.locator(".bot-msg")).toHaveCount(4);
 });
+test("dashboard home link resets page scripts", async ({ page }) => {
+  await page.addInitScript(() => {
+    sessionStorage.mh_user = "guest_user";
+  });
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/journey");
+  await expect(page.locator("#miniCalendar")).not.toBeEmpty();
+  await page.locator("a.logo").click();
+  await expect(page).toHaveURL("/");
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-theme",
+    /light|dark/,
+  );
+  await page.locator("#themeToggle").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  expect(errors).toEqual([]);
+});
