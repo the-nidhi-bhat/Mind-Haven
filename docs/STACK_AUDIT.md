@@ -1,5 +1,7 @@
 # Main branch stack audit
 
+> Historical migration snapshot. The text-only release retires the dictionary and chatbot audio. See [current behavior](GEMINI_INTEGRATION.md) and [release checks](../README.md#validation).
+
 The review branch starts at [merge 72f9b1e](https://github.com/the-nidhi-bhat/Mind-Haven/commit/72f9b1e089e1cbd19a1a721c686040629fc89bf3). The source audit examines the current working files. The original site is recoverable from the backup branch.
 
 | Scope | TS | TSX | Physical lines | Nonblank |

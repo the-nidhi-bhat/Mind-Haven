@@ -1,5 +1,7 @@
 # TypeScript migration
 
+> Historical migration snapshot. The text-only release retires the dictionary and chatbot audio. See [current behavior](GEMINI_INTEGRATION.md) and [release checks](../README.md#validation).
+
 The original static site remains on [the backup branch](https://github.com/the-nidhi-bhat/Mind-Haven/tree/backup/pre-migration-c16c2a0). The migration removes duplicate HTML, JavaScript and stylesheets at the root. Existing HTML bookmarks are redirected by Next.js.
 
 | Source | Before this conversion | After |

@@ -1,5 +1,7 @@
 # Verification results
 
+> Historical migration snapshot. The text-only release retires the dictionary and chatbot audio. See [current behavior](GEMINI_INTEGRATION.md) and [release checks](../README.md#validation).
+
 ## Main branch cleanup
 
 The clean install, Next type generation, strict compiler, source check, migration audit, formatting and production build passed locally. Vitest passed 16 cases. The application lint pass reported 90 warnings and no errors before the expanded game tests. The npm advisory check reported zero findings. ESLint 9 is deprecated upstream but the current Next lint plugins reject ESLint 10 as a peer. Recheck the plugin range before upgrading.

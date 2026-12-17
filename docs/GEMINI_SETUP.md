@@ -1,3 +1,9 @@
-# Operator checklist
+# Private developer verification
 
-Review [eligibility and privacy](GEMINI_INTEGRATION.md). Leave cloud mode off for unrestricted audiences. Only for a supervised eligible local evaluation, configure the three server variables in ignored .env.local, restart on loopback and test one approved fictional prompt. Confirm source gemini in the JSON response. Remove or disable the key, restart and verify a dictionary answer. Avoid recording network traces containing real conversations.
+Review the [eligibility limits](GEMINI_INTEGRATION.md) first. Leave generation disabled unless all conditions are met. Never send a key through chat, a URL, a screenshot, a commit or a public client variable.
+
+1. Use an unbilled Google project restricted to the Gemini API. Confirm [model access](https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite) and free quota in that project.
+2. On an isolated machine in India, put GEMINI_API_KEY, GEMINI_MODEL=gemini-3.1-flash-lite and GEMINI_ENABLED=true in the ignored .env.local file. Run npm run dev -- --hostname 127.0.0.1. Never expose this server through a tunnel or shared network.
+3. For a separately approved private hosted test, use Vercel project Settings → Environment Variables, production scope only. Mark secrets sensitive. In a password manager generate 32 random bytes as 64 lowercase hex characters. Store only the SHA-256 hex digest of the exact ASCII string as GEMINI_OPERATOR_SHA256. The raw value belongs only in the authorized operator’s dedicated browser profile as a session cookie named __Host-mh-demo on the HTTPS production host, Secure, HttpOnly, SameSite Strict, path / and no Domain. Provision with trusted browser administration tools. Never put this token into application code. Rotate the digest to revoke access. Redeploy after environment changes.
+4. Verify that anonymous GET /api/chat reports unavailable. In the eligible session use “Plan a ten-minute revision break for a fictional robot” and “Shorten the second step and write it in Hindi”. Confirm each consent dialog and verify source gemini in the network response. Decline a third request and verify no POST occurs.
+5. End the session, remove the cookie, disable generation and redeploy after temporary verification. Never enable paid resources to work around a quota error.

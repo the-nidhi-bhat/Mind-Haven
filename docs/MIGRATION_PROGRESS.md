@@ -1,5 +1,7 @@
 # Migration progress
 
+> Historical migration snapshot. The text-only release retires the dictionary and chatbot audio. See [current behavior](GEMINI_INTEGRATION.md) and [release checks](../README.md#validation).
+
 ## Main branch audit from 72f9b1e
 
 - [x] Confirmed the merged tree has 34 TSX page modules and no old HTML or JavaScript pages. Earlier controller counts below describe historical checkpoints.

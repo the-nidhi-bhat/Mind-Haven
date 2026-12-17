@@ -2,18 +2,18 @@
 
 *A little space to pause, reflect and reconnect.*
 
-A college engineering project exploring browser-based wellness tools and a local conversational companion. The application uses typed feature modules and React pages. Production and live Gemini have not been verified.
+Mindful Haven brings journaling, focus timers, games and guided activities together in 34 Next.js pages. Explore as a guest using fictional data. The text companion runs activities locally and reserves Gemini conversations for eligible private developer tests.
 
 [Setup](#getting-started) · [Documentation](docs/README.md) · [Demo](docs/DEMO_GUIDE.md) · [Recovery](docs/ROLLBACK.md)
 
-## Preview of the first local build
+## Application screenshots
 
 Offline captures may omit external fonts, icons and images. [Compare all pages](docs/UI_COMPARISON.md).
 
 | Landing | Journey |
 |---|---|
 | ![Landing](docs/assets/screenshots/after/index-light-1440.webp) | ![Journey](docs/assets/screenshots/after/journey-dark-1440.webp) |
-| ![Companion](docs/assets/screenshots/after/chatbot2-light-1440.webp) | ![Mood tracker](docs/assets/screenshots/after/mood-tracker-light-1440.webp) |
+| ![Companion](docs/assets/screenshots/after/chat-text.webp) | ![Mood tracker](docs/assets/screenshots/after/mood-tracker-light-1440.webp) |
 | ![Journal](docs/assets/screenshots/after/journal-light-1440.webp) | ![Breathing](docs/assets/screenshots/after/breathing-light-1440.webp) |
 
 ## Application
@@ -25,7 +25,7 @@ Offline captures may omit external fonts, icons and images. [Compare all pages](
 | Reflection | Journal, worries, moods, wins and moments | Browser storage |
 | Practice | Breathing, yoga, meditation, music and focus | Timers, media and external content |
 | Games | Memory, drawing, puzzles and attention | Browser controls and canvas |
-| Companion | Exercises, voice, planning and local replies | Dictionary and an optional restricted server demo |
+| Companion | Text exercises, planning and private multi-turn demos | Explicit commands and server-side Gemini |
 
 ## Architecture
 
@@ -38,8 +38,8 @@ flowchart TD
  R --> W[Wellness tools]
  W --> S[Browser storage]
  A --> S
- R --> L[Local chat engine]
- L -->|Eligible local demo| P[POST /api/chat]
+ R --> L[Activity and privacy checks]
+ L -->|Eligible developer| P[POST /api/chat]
  P --> G[Gemini SDK]
  P -->|Unavailable| L
 ```
@@ -70,15 +70,15 @@ sequenceDiagram
  User->>UI: Submit text
  UI->>Local: Check safety, exercises and commands
  alt Eligible fictional prompt and adult consent
- Local->>API: Send current prompt only
+ Local->>API: Send prompt and up to two recent exchanges
  API->>API: Validate origin, size, schema and limits
- opt Configured local demo
+ opt Authorized private session
  API->>Google: Generate bounded reply
  Google-->>API: Text or failure
  end
  API-->>Local: Source or safe failure
  end
- Local-->>UI: Provider text or dictionary reply
+ Local-->>UI: Generated text or availability notice
  UI-->>User: Display as text
 ```
 
@@ -104,6 +104,19 @@ Open http://localhost:3000. Leave Gemini disabled. Use fictional information onl
 | Checks | Vitest, Playwright, ESLint, Prettier, GitHub Actions |
 
 The 34 pages use TSX. Routes and the chat API live in `src/app`. Page interactions live in `src/features`, and shared session, storage and chat logic lives in `src/lib`. The original styles remain in `public`. Old HTML bookmarks redirect to App Router routes. See the [migration report](docs/MIGRATION_REPORT.md) for the source audit and the [recovery guide](docs/ROLLBACK.md) for the original site.
+
+## Gemini configuration
+
+Use an ignored local environment file or the Vercel production environment settings. Keep all four variables server-side. See [setup](docs/GEMINI_SETUP.md), [request contract](docs/API_REFERENCE.md) and [privacy limits](docs/GEMINI_INTEGRATION.md).
+
+| Variable | Purpose |
+|---|---|
+| GEMINI_ENABLED | Disabled by default. Set to true only for an eligible test. |
+| GEMINI_MODEL | gemini-3.1-flash-lite |
+| GEMINI_API_KEY | Private, restricted Google developer credential |
+| GEMINI_OPERATOR_SHA256 | Digest of the private operator cookie required on Vercel |
+
+Chat has no microphone, speech synthesis or dictionary replies. Type **breathing**, **games** or **show tasks** to use local tools. If Gemini is unavailable, the companion displays a status message. To retry, resend the question. Never enter real health or identifying information.
 
 ## Validation
 

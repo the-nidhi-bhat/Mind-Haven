@@ -8,18 +8,19 @@ React renders TSX pages. The landing page, dashboard calendar, theme control and
 flowchart TD
  Input --> Urgent{Urgent wording?}
  Urgent -->|Yes| Safety[Local safety response]
- Urgent -->|No| Active{Exercise or consent pending?}
- Active -->|Yes| Dictionary
+ Urgent -->|No| Active{Active exercise?}
+ Active -->|Yes| Local
  Active -->|No| Command{Planner or command?}
  Command -->|Yes| Local[Run local action]
- Command -->|No| Eligible{Approved local question and consent?}
- Eligible -->|No| Dictionary
+ Command -->|No| Eligible{Eligible session and consent?}
+ Eligible -->|No| Status
  Eligible -->|Yes| API{Validated and enabled?}
- API -->|No| Dictionary
+ API -->|No| Status
  API -->|Yes| Gemini
- Gemini -->|Failure| Dictionary
+ Gemini -->|Failure| Status
  Gemini -->|Valid text| Display
- Dictionary --> Display
+ Status --> Display
+ Local --> Display
 ```
 
 ## Demo authentication

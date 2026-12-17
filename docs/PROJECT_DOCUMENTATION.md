@@ -1,5 +1,7 @@
 # Mindful Haven
 
+> Historical migration snapshot. The text-only release retires the dictionary and chatbot audio. See [current behavior](GEMINI_INTEGRATION.md) and [release checks](../README.md#validation).
+
 ## 1. Title page
 
 Mindful Haven
