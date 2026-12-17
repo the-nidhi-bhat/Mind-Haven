@@ -1,0 +1,8 @@
+# Migration progress
+
+- [x] Verified both upstream branches at c16c2a0f44256d95e80ea253c7c9ae68f2c2ee53. Main is unchanged.
+- [x] Matched the two source briefs by SHA-256. Found 143 baseline images and resumed missing captures from the original archive.
+- [ ] Check all viewport and theme combinations. Network resources are blocked in the capture harness.
+- [ ] Finish typed route controllers and interaction tests.
+- [ ] Verify Firebase web app configuration, Google provider and authorized domain. Original firebase-config.js is absent.
+- [ ] Review visual differences, audit, reports, CI, preview and production before merging. Keep Gemini off on public hosts.
