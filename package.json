@@ -1,1 +1,48 @@
-{"name":"mindful-haven","private":true,"engines":{"node":"24.x"},"scripts":{"dev":"next dev","build":"next build","start":"next start","typecheck":"tsc --noEmit","lint":"eslint src tests","test":"vitest run tests/unit","test:e2e":"playwright test","format":"prettier --write src tests","format:check":"prettier --check src tests"},"dependencies":{"@google/genai":"^3.11.1","canvas-confetti":"^1.9.4","chart.js":"^4.6.3","gsap":"^3.12.2","html2canvas":"^1.4.1","next":"^16.5.3","react":"^19.3.1","react-dom":"^19.3.1","server-only":"^0.0.1","zod":"^4.6.7"},"devDependencies":{"@playwright/test":"^1.66.0","@testing-library/react":"^16.3.3","@types/canvas-confetti":"^1.9.0","@types/node":"^24.19.5","@types/react":"^19.3.4","@types/react-dom":"^19.3.0","eslint":"^9.39.5","eslint-config-next":"^16.5.3","jsdom":"^29.1.1","parse5":"^8.1.1","prettier":"^3.10.3","typescript":"^5.9.3","vitest":"^5.1.2"}}
+{
+  "name": "mindful-haven",
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests",
+    "test": "npm run check:source && vitest run tests/unit",
+    "test:e2e": "playwright test",
+    "format": "prettier --write src tests",
+    "format:check": "prettier --check src tests",
+    "check:source": "node scripts/check-source.ts",
+    "audit:migration": "npm run check:source"
+  },
+  "dependencies": {
+    "@google/genai": "^3.11.1",
+    "canvas-confetti": "^1.9.4",
+    "chart.js": "^4.6.3",
+    "gsap": "^3.12.2",
+    "html2canvas": "^1.4.1",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "jsdom": "^29.1.1",
+    "parse5": "^8.1.1",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "license": "MIT"
+}
