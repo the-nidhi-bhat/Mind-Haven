@@ -53,9 +53,7 @@ export function mount() {
     return user ? `${user}_${k}` : k;
   }
 
-  function safeRead(
-    k: string,
-  ): {
+  function safeRead(k: string): {
     date: string;
     mood: number;
     energy: string;
@@ -86,11 +84,8 @@ export function mount() {
 
   // Mood selection
   moodScale.addEventListener("click", (e) => {
-    if (
-      (e.target as HTMLInputElement).classList.contains("mood-btn") ||
-      (e.target as HTMLInputElement).closest(".mood-btn")
-    ) {
-      const btn = (e.target as HTMLElement).closest<HTMLElement>(".mood-btn");
+    if (e.target instanceof Element) {
+      const btn = e.target.closest<HTMLElement>(".mood-btn");
       if (!btn) return;
       document
         .querySelectorAll<HTMLElement>(".mood-btn")
