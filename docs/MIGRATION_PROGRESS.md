@@ -7,3 +7,4 @@
 - [ ] Verify Firebase web app configuration, Google provider and authorized domain. Original firebase-config.js is absent.
 - [ ] Review visual differences, audit, reports, CI, preview and production before merging. Keep Gemini off on public hosts.
 - [x] 340 baseline WebPs decoded and dimension checked. npm runtime audit reported zero vulnerabilities. Generated React routes, controller migration ongoing.
+- [x] Ten Vitest route cases passed with SDK mocked. Localhost-only opt-in uses allowlisted prompts. Initial strict compiler run after authentication conversion produced no diagnostics. Browser verification pending.
