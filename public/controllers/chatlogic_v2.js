@@ -17,7 +17,7 @@ let conversationState = {
 
 // --- THEME MANAGEMENT ---
 function initTheme() {
-    const savedTheme = localStorage.getItem('mh_theme') || 'light';
+    const savedTheme = window.havenRecords.getItem('mh_theme') || 'light';
     document.documentElement.setAttribute('data-theme', savedTheme);
     updateThemeIcon(savedTheme);
 }
@@ -26,7 +26,7 @@ function toggleTheme() {
     const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
     const newTheme = currentTheme === 'light' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', newTheme);
-    localStorage.setItem('mh_theme', newTheme);
+    window.havenRecords.setItem('mh_theme', newTheme);
     updateThemeIcon(newTheme);
 }
 
@@ -66,7 +66,7 @@ let lifeArchitectState = {
 
 // Load from LocalStorage
 try {
-    const savedState = localStorage.getItem('lifeArchitectState');
+    const savedState = window.havenRecords.getItem('lifeArchitectState');
     if (savedState) {
         lifeArchitectState = JSON.parse(savedState);
         // Apply saved theme on load
@@ -78,7 +78,7 @@ try {
 }
 
 function saveLifeState() {
-    localStorage.setItem('lifeArchitectState', JSON.stringify(lifeArchitectState));
+    window.havenRecords.setItem('lifeArchitectState', JSON.stringify(lifeArchitectState));
 }
 
 function addToHistory(speaker, text) {

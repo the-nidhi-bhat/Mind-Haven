@@ -1,6 +1,6 @@
 // Dark mode functionality
 function initTheme() {
-    const savedTheme = localStorage.getItem('mh_theme') || 'light';
+    const savedTheme = window.havenRecords.getItem('mh_theme') || 'light';
     const html = document.documentElement;
     html.setAttribute('data-theme', savedTheme);
 
@@ -24,7 +24,7 @@ document.getElementById('themeToggle').addEventListener('click', function () {
     const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
 
     html.setAttribute('data-theme', newTheme);
-    localStorage.setItem('mh_theme', newTheme);
+    window.havenRecords.setItem('mh_theme', newTheme);
 
     const icon = this.querySelector('i');
     const text = this.querySelector('span');
@@ -43,9 +43,9 @@ document.getElementById('themeToggle').addEventListener('click', function () {
 // Initialize theme on load
 initTheme();
 
-function safeRead(key) { try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
-function safeReadArray(k) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : []; } catch { return []; } }
-function saveData(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+function safeRead(key) { try { const r = window.havenRecords.getItem(key); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+function safeReadArray(k) { try { const r = window.havenRecords.getItem(k); return r ? JSON.parse(r) : []; } catch { return []; } }
+function saveData(k, v) { window.havenRecords.setItem(k, JSON.stringify(v)); }
 function getLevel() { const p = new URLSearchParams(window.location.search); const u = p.get("level"); if (u) return u; const s = safeRead("mh_stress_assessment"); return s && s.level ? s.level : "low"; }
 
 const level = getLevel();
@@ -57,9 +57,9 @@ if (!stress || typeof stress.totalScore !== "number") {
     window.location.href = "/assessment";
 }
 // Load new classification
-const userType = localStorage.getItem("mh_user_type") || "stable";
-const isTrauma = localStorage.getItem("mh_modifier_trauma") === "true";
-const isLonely = localStorage.getItem("mh_modifier_loneliness") === "true";
+const userType = window.havenRecords.getItem("mh_user_type") || "stable";
+const isTrauma = window.havenRecords.getItem("mh_modifier_trauma") === "true";
+const isLonely = window.havenRecords.getItem("mh_modifier_loneliness") === "true";
 
 // --- Dynamic Tool Recommendations (Ported & Enhanced) ---
 function getRecommendedTools(uType, trauma, lonely) {
@@ -207,7 +207,7 @@ function renderTasks() {
       <div class="task-main">
         <div class="circle-icon"><i class="fas ${t.icon}"></i></div>
         <div>
-          <div style="font-weight:600;font-size:0.85rem;">${t.title}</div>
+          <div style="font-weight:600;font-size:0.85rem;">${window.havenText(t.title)}</div>
           <div class="tag-chip">${t.tag}</div>
         </div>
       </div>
@@ -264,12 +264,12 @@ function makeWeeklyPlan(baseTasks) {
 }
 
 function saveWeeklyPlan(plan) {
-    localStorage.setItem("mh_week_plan", JSON.stringify({ level, profession: profile.profession || "other", createdAt: new Date().toISOString(), plan }));
+    window.havenRecords.setItem("mh_week_plan", JSON.stringify({ level, profession: profile.profession || "other", createdAt: new Date().toISOString(), plan }));
 }
 
 function loadWeeklyPlan() {
     try {
-        const raw = localStorage.getItem("mh_week_plan");
+        const raw = window.havenRecords.getItem("mh_week_plan");
         if (!raw) return null;
         const data = JSON.parse(raw);
         if (data.level !== level || data.profession !== (profile.profession || "other")) return null;
@@ -296,7 +296,7 @@ function renderWeeklyPlan(plan) {
         day.tasks.forEach((t, taskIndex) => {
             const row = document.createElement("div");
             row.className = "day-task";
-            row.innerHTML = `<span>• ${t.title}</span><input type="checkbox" data-day="${dayIndex}" data-task="${taskIndex}" ${t.completed ? "checked" : ""}>`;
+            row.innerHTML = `<span>• ${window.havenText(t.title)}</span><input type="checkbox" data-day="${dayIndex}" data-task="${taskIndex}" ${t.completed ? "checked" : ""}>`;
             card.appendChild(row);
         });
 
@@ -314,7 +314,7 @@ function renderWeeklyPlan(plan) {
 
 let weeklyPlan = loadWeeklyPlan();
 const now = new Date(); const todayDay = now.getDay();
-if (todayDay === 1) { localStorage.removeItem("mh_week_plan"); weeklyPlan = null; }
+if (todayDay === 1) { window.havenRecords.removeItem("mh_week_plan"); weeklyPlan = null; }
 
 if (!weeklyPlan) { weeklyPlan = makeWeeklyPlan(tasks); saveWeeklyPlan(weeklyPlan); }
 renderWeeklyPlan(weeklyPlan);
@@ -384,9 +384,9 @@ emojiBtns.forEach(btn => {
 
 // Reflection Logic
 const reflectionInput = document.getElementById('reflectionInput');
-reflectionInput.value = localStorage.getItem('mh_reflection_today') || "";
+reflectionInput.value = window.havenRecords.getItem('mh_reflection_today') || "";
 reflectionInput.addEventListener('input', (e) => {
-    localStorage.setItem('mh_reflection_today', e.target.value);
+    window.havenRecords.setItem('mh_reflection_today', e.target.value);
 });
 
 function updateStats() {

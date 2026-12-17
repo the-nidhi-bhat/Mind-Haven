@@ -1,7 +1,7 @@
 
         // Theme Logic
         function syncTheme() {
-            const saved = localStorage.getItem('mh_theme') || 'light';
+            const saved = window.havenRecords.getItem('mh_theme') || 'light';
             document.documentElement.setAttribute('data-theme', saved);
             const btn = document.getElementById('themeToggle');
             const icon = btn.querySelector('i');
@@ -20,7 +20,7 @@
             const curr = html.getAttribute('data-theme');
             const next = curr === 'dark' ? 'light' : 'dark';
             html.setAttribute('data-theme', next);
-            localStorage.setItem('mh_theme', next);
+            window.havenRecords.setItem('mh_theme', next);
             syncTheme();
         });
 
@@ -39,7 +39,7 @@
             "Call a friend you haven't talked to"
         ];
 
-        let kindnessData = JSON.parse(localStorage.getItem('mh_kindness')) || {
+        let kindnessData = JSON.parse(window.havenRecords.getItem('mh_kindness')) || {
             history: [],
             streak: 0,
             total: 0,
@@ -96,7 +96,7 @@
             }
             kindnessData.lastDate = today;
 
-            localStorage.setItem('mh_kindness', JSON.stringify(kindnessData));
+            window.havenRecords.setItem('mh_kindness', JSON.stringify(kindnessData));
 
             alert('🎉 Amazing! Challenge Complete! 🎉\n\nYou just made the world a little brighter! ✨');
 
@@ -116,8 +116,8 @@
             <div class="kindness-item completed">
                 <div class="icon-box completed"><i class="fas fa-check"></i></div>
                 <div class="txt">
-                    <h4>${item.challenge}</h4>
-                    <p class="date-tag">${item.date}</p>
+                    <h4>${window.havenText(item.challenge)}</h4>
+                    <p class="date-tag">${window.havenText(item.date)}</p>
                 </div>
             </div>
         `).join('');

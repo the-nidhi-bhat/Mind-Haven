@@ -6,7 +6,7 @@ const levelCompleteEl = document.getElementById('levelComplete');
 const gameOverEl = document.getElementById('gameOver');
 
 // Theme
-const savedTheme = localStorage.getItem('mh_theme') || 'light';
+const savedTheme = window.havenRecords.getItem('mh_theme') || 'light';
 document.body.setAttribute('data-theme', savedTheme);
 
 // Game state

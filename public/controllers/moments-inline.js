@@ -1,7 +1,7 @@
 
         // Theme Logic
         function syncTheme() {
-            const saved = localStorage.getItem('mh_theme') || 'light';
+            const saved = window.havenRecords.getItem('mh_theme') || 'light';
             document.documentElement.setAttribute('data-theme', saved);
             const btn = document.getElementById('themeToggle');
             const icon = btn.querySelector('i');
@@ -20,7 +20,7 @@
             const curr = html.getAttribute('data-theme');
             const next = curr === 'dark' ? 'light' : 'dark';
             html.setAttribute('data-theme', next);
-            localStorage.setItem('mh_theme', next);
+            window.havenRecords.setItem('mh_theme', next);
             syncTheme();
         });
 
@@ -33,7 +33,7 @@
         // Load data on page load
         function loadData() {
             try {
-                const stored = localStorage.getItem('mh_moments');
+                const stored = window.havenRecords.getItem('mh_moments');
                 if (stored) {
                     momentsData = JSON.parse(stored);
                 }
@@ -159,7 +159,7 @@
             try {
                 const dataString = JSON.stringify(momentsData);
                 console.log('Total data size:', (dataString.length / 1024).toFixed(2), 'KB');
-                localStorage.setItem('mh_moments', dataString);
+                window.havenRecords.setItem('mh_moments', dataString);
             } catch (e) {
                 console.error('Error saving to localStorage:', e);
 
@@ -171,7 +171,7 @@
                     if (momentsData.length > 20) {
                         momentsData = momentsData.slice(0, 20);
                         try {
-                            localStorage.setItem('mh_moments', JSON.stringify(momentsData));
+                            window.havenRecords.setItem('mh_moments', JSON.stringify(momentsData));
                             alert('Storage was full! Saved by keeping only your 20 most recent moments. \n\nConsider deleting some old moments.');
                         } catch (e2) {
                             alert('Storage is completely full! Please delete some moments first.');
@@ -200,7 +200,7 @@
         function deleteMoment(index) {
             if (confirm('Delete this happy moment?')) {
                 momentsData.splice(index, 1);
-                localStorage.setItem('mh_moments', JSON.stringify(momentsData));
+                window.havenRecords.setItem('mh_moments', JSON.stringify(momentsData));
                 renderMoments();
             }
         }
@@ -220,13 +220,13 @@
                     <i class="fas fa-times"></i>
                 </button>
                 ${moment.image ?
-                    `<img src="${moment.image}" class="moment-image" alt="Happy moment">` :
-                    `<div class="moment-image" style="display:flex; align-items:center; justify-content:center; font-size:4rem;">${moment.emoji}</div>`
+                    `<img src="${window.havenText(moment.image)}" class="moment-image" alt="Happy moment">` :
+                    `<div class="moment-image" style="display:flex; align-items:center; justify-content:center; font-size:4rem;">${window.havenText(moment.emoji)}</div>`
                 }
                 <div class="moment-content">
-                    ${moment.image ? `<div class="moment-emoji">${moment.emoji}</div>` : ''}
-                    <div class="moment-text">${moment.text}</div>
-                    <div class="moment-date">${moment.date}</div>
+                    ${moment.image ? `<div class="moment-emoji">${window.havenText(moment.emoji)}</div>` : ''}
+                    <div class="moment-text">${window.havenText(moment.text)}</div>
+                    <div class="moment-date">${window.havenText(moment.date)}</div>
                 </div>
             </div>
         `).join('');

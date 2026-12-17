@@ -1,6 +1,6 @@
 // ===== THEME MANAGEMENT =====
 function initTheme() {
-    const savedTheme = localStorage.getItem('mh_theme') || 'light';
+    const savedTheme = window.havenRecords.getItem('mh_theme') || 'light';
     const html = document.documentElement;
     html.setAttribute('data-theme', savedTheme);
 
@@ -24,7 +24,7 @@ document.getElementById('themeToggle').addEventListener('click', function () {
     const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
 
     html.setAttribute('data-theme', newTheme);
-    localStorage.setItem('mh_theme', newTheme);
+    window.havenRecords.setItem('mh_theme', newTheme);
 
     const icon = this.querySelector('i');
     const text = this.querySelector('span');
@@ -43,14 +43,14 @@ document.getElementById('themeToggle').addEventListener('click', function () {
 // ===== UTILITY FUNCTIONS =====
 function getUserKey(k) {
     // Check both storages for the current user
-    const user = localStorage.getItem('mh_user') || sessionStorage.getItem('mh_user');
+    const user = window.havenRecords.getItem('mh_user') || sessionStorage.getItem('mh_user');
     return user ? `${user}_${k}` : k;
 }
 
 function safeRead(k) {
     try {
         const key = getUserKey(k);
-        const r = localStorage.getItem(key);
+        const r = window.havenRecords.getItem(key);
         return r ? JSON.parse(r) : [];
     } catch {
         return [];
@@ -58,7 +58,7 @@ function safeRead(k) {
 }
 function saveData(k, v) {
     const key = getUserKey(k);
-    localStorage.setItem(key, JSON.stringify(v));
+    window.havenRecords.setItem(key, JSON.stringify(v));
 }
 
 // ===== MOOD TRACKER =====
@@ -313,7 +313,7 @@ function generateInsights() {
 
         const insight = document.createElement('div');
         insight.className = 'insight-box';
-        insight.innerHTML = `<i class="fas fa-lightbulb"></i> You tend to feel better on days with ${factorNames[bestFactor] || bestFactor}. Try to incorporate this more often.`;
+        insight.innerHTML = `<i class="fas fa-lightbulb"></i> You tend to feel better on days with ${window.havenText(factorNames[bestFactor] || bestFactor)}. Try to incorporate this more often.`;
         insightsContent.appendChild(insight);
     }
 
@@ -366,7 +366,7 @@ function renderHistory() {
         let factorsHTML = '';
         if (m.factors && m.factors.length > 0) {
             factorsHTML = '<div class="mood-entry-factors">' +
-                m.factors.map(f => `<span class="factor-tag">${factorNames[f] || f}</span>`).join('') +
+                m.factors.map(f => `<span class="factor-tag">${window.havenText(factorNames[f] || f)}</span>`).join('') +
                 '</div>';
         }
 
@@ -382,7 +382,7 @@ function renderHistory() {
       </div>
       ${factorsHTML}
       ${energyHTML}
-      ${m.note ? '<div class="mood-entry-note">' + m.note + '</div>' : ""}
+      ${m.note ? '<div class="mood-entry-note">' + window.havenText(m.note) + '</div>' : ""}
     `;
         moodHistory.appendChild(div);
     });

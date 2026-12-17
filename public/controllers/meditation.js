@@ -1,6 +1,6 @@
 // Theme Management
 function initTheme() {
-    const savedTheme = localStorage.getItem('mh_theme') || 'light';
+    const savedTheme = window.havenRecords.getItem('mh_theme') || 'light';
     document.documentElement.setAttribute('data-theme', savedTheme);
     const toggle = document.getElementById('themeToggle');
     const icon = toggle.querySelector('i');
@@ -16,7 +16,7 @@ document.getElementById('themeToggle').addEventListener('click', function () {
     const current = html.getAttribute('data-theme');
     const next = current === 'dark' ? 'light' : 'dark';
     html.setAttribute('data-theme', next);
-    localStorage.setItem('mh_theme', next);
+    window.havenRecords.setItem('mh_theme', next);
     const icon = this.querySelector('i');
     const text = this.querySelector('span');
     if (next === 'dark') {
@@ -66,7 +66,7 @@ let stats = {
 };
 
 function initStats() {
-    const savedStats = localStorage.getItem('mh_meditation_stats');
+    const savedStats = window.havenRecords.getItem('mh_meditation_stats');
     if (savedStats) {
         stats = JSON.parse(savedStats);
         updateStatsUI();
@@ -99,7 +99,7 @@ function logMeditation(mins) {
     }
 
     stats.lastDate = today;
-    localStorage.setItem('mh_meditation_stats', JSON.stringify(stats));
+    window.havenRecords.setItem('mh_meditation_stats', JSON.stringify(stats));
     updateStatsUI();
 }
 
@@ -248,7 +248,7 @@ function initMusic() {
     bgMusic.volume = 0.5;
 
     // Check saved preference
-    const savedMusicState = localStorage.getItem('mh_music_playing');
+    const savedMusicState = window.havenRecords.getItem('mh_music_playing');
 
     if (savedMusicState === 'true') {
         // Attempt to auto-play
@@ -263,7 +263,7 @@ function initMusic() {
                     // Auto-play was prevented
                     console.log("Auto-play prevented (normal browser behavior):", error);
                     // Revert state to paused so user can click to start
-                    localStorage.setItem('mh_music_playing', 'false');
+                    window.havenRecords.setItem('mh_music_playing', 'false');
                     updateMusicUI(false);
                 });
         }
@@ -273,11 +273,11 @@ function initMusic() {
 musicToggle.addEventListener('click', () => {
     if (isMusicPlaying) {
         bgMusic.pause();
-        localStorage.setItem('mh_music_playing', 'false');
+        window.havenRecords.setItem('mh_music_playing', 'false');
         updateMusicUI(false);
     } else {
         bgMusic.play().then(() => {
-            localStorage.setItem('mh_music_playing', 'true');
+            window.havenRecords.setItem('mh_music_playing', 'true');
             updateMusicUI(true);
         }).catch(err => {
             console.error("Play failed:", err);

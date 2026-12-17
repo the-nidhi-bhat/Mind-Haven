@@ -1,4 +1,5 @@
 "use client";
+import { recordStore, escapeText } from "../lib/records";
 import { useEffect, useRef } from "react";
 export function invoke(key: string, ...args: unknown[]) {
   const handler = Reflect.get(window, key);
@@ -38,6 +39,16 @@ export function Controllers({ scripts }: { scripts: string[] }) {
     if (started.current) return;
     started.current = true;
     async function mount() {
+      Reflect.set(
+        window,
+        "havenRecords",
+        recordStore(
+          localStorage.mh_user || sessionStorage.mh_user || "",
+          localStorage,
+          sessionStorage,
+        ),
+      );
+      Reflect.set(window, "havenText", escapeText);
       if (location.pathname === "/chatbot")
         Reflect.set(window, "havenSafety", await import("../lib/safety"));
       for (const src of scripts) {
@@ -58,7 +69,7 @@ export function Controllers({ scripts }: { scripts: string[] }) {
           }
         } else if (
           src === "/controllers/healing-journey.js" &&
-          !localStorage.mh_stress_assessment
+          !Reflect.get(window, "havenRecords").getItem("mh_stress_assessment")
         ) {
           return;
         } else if (src === "/controllers/sign-in.js") {

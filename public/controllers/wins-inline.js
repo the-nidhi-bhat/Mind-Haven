@@ -1,7 +1,7 @@
 
         // Theme Logic
         function syncTheme() {
-            const saved = localStorage.getItem('mh_theme') || 'light';
+            const saved = window.havenRecords.getItem('mh_theme') || 'light';
             document.documentElement.setAttribute('data-theme', saved);
             const btn = document.getElementById('themeToggle');
             const icon = btn.querySelector('i');
@@ -20,14 +20,14 @@
             const curr = html.getAttribute('data-theme');
             const next = curr === 'dark' ? 'light' : 'dark';
             html.setAttribute('data-theme', next);
-            localStorage.setItem('mh_theme', next);
+            window.havenRecords.setItem('mh_theme', next);
             syncTheme();
         });
 
         syncTheme();
 
         let selectedType = 'big';
-        let winsData = JSON.parse(localStorage.getItem('mh_wins')) || [];
+        let winsData = JSON.parse(window.havenRecords.getItem('mh_wins')) || [];
 
         function selectType(type) {
             selectedType = type;
@@ -51,7 +51,7 @@
                 timestamp: new Date().toISOString()
             });
 
-            localStorage.setItem('mh_wins', JSON.stringify(winsData));
+            window.havenRecords.setItem('mh_wins', JSON.stringify(winsData));
             input.value = '';
 
             alert('🎉 WIN ADDED! 🎉\n\nYou\'re doing amazing! Keep going! 💪✨');
@@ -61,7 +61,7 @@
         function deleteWin(index) {
             if (confirm('Are you sure you want to delete this win?')) {
                 winsData.splice(index, 1);
-                localStorage.setItem('mh_wins', JSON.stringify(winsData));
+                window.havenRecords.setItem('mh_wins', JSON.stringify(winsData));
                 renderWins();
             }
         }
@@ -76,15 +76,15 @@
             }
 
             list.innerHTML = winsData.map((win, index) => `
-            <div class="win-item ${win.type}">
+            <div class="win-item ${window.havenText(win.type)}">
                 <div class="win-header">
-                    <span class="win-badge ${win.type}">${win.type === 'big' ? '🏆 Big Win' : '⭐ Small Win'}</span>
+                    <span class="win-badge ${window.havenText(win.type)}">${win.type === 'big' ? '🏆 Big Win' : '⭐ Small Win'}</span>
                     <button class="delete-btn" onclick="deleteWin(${index})" title="Delete win">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
-                <div class="win-text">${win.text}</div>
-                <div class="win-date">${win.date}</div>
+                <div class="win-text">${window.havenText(win.text)}</div>
+                <div class="win-date">${window.havenText(win.date)}</div>
             </div>
         `).join('');
         }

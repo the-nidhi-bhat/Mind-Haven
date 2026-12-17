@@ -1,5 +1,5 @@
 function syncTheme() {
-    const saved = localStorage.getItem('mh_theme') || 'light';
+    const saved = window.havenRecords.getItem('mh_theme') || 'light';
     document.documentElement.setAttribute('data-theme', saved);
     const btn = document.getElementById('themeToggle');
     const icon = btn.querySelector('i');
@@ -17,7 +17,7 @@ document.getElementById('themeToggle').addEventListener('click', function () {
     const curr = html.getAttribute('data-theme');
     const next = curr === 'dark' ? 'light' : 'dark';
     html.setAttribute('data-theme', next);
-    localStorage.setItem('mh_theme', next);
+    window.havenRecords.setItem('mh_theme', next);
     syncTheme();
 });
 syncTheme();

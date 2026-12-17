@@ -4,7 +4,7 @@ let currentMode = 'pomo';
 let timeLeft = modes.pomo * 60;
 let timerId = null;
 let isRunning = false;
-let sessionData = JSON.parse(localStorage.getItem('pomoUlt')) || {
+let sessionData = JSON.parse(window.havenRecords.getItem('pomoUlt')) || {
     totalMinutes: 0,
     daysAccessed: 1,
     streak: 0,
@@ -20,7 +20,7 @@ const treeIcon = document.getElementById('tree-icon');
 const playIcon = document.getElementById('playIcon');
 
 // Load saved background
-const savedBg = localStorage.getItem('pomoBg');
+const savedBg = window.havenRecords.getItem('pomoBg');
 if (savedBg) {
     document.body.style.backgroundImage = `url(${savedBg})`;
 }
@@ -142,7 +142,7 @@ function activateShinrin() {
 
 function changeBg(url) {
     document.body.style.backgroundImage = `url(${url})`;
-    localStorage.setItem('pomoBg', url);
+    window.havenRecords.setItem('pomoBg', url);
 }
 
 function logSession(mins) {
@@ -161,7 +161,7 @@ function logSession(mins) {
         duration: mins
     });
 
-    localStorage.setItem('pomoUlt', JSON.stringify(sessionData));
+    window.havenRecords.setItem('pomoUlt', JSON.stringify(sessionData));
 }
 
 // UI & AUDIO FUNCTIONS
@@ -194,7 +194,7 @@ function deleteTodo(index) {
 }
 
 function saveAndRenderTodos() {
-    localStorage.setItem('pomoUlt', JSON.stringify(sessionData));
+    window.havenRecords.setItem('pomoUlt', JSON.stringify(sessionData));
     renderTodos();
 }
 
@@ -209,7 +209,7 @@ function renderTodos() {
     list.innerHTML = sessionData.todos.map((todo, i) => `
         <li class="todo-item ${todo.done ? 'done' : ''}">
             <input type="checkbox" class="todo-check" ${todo.done ? 'checked' : ''} onclick="toggleTodo(${i})">
-            <span class="todo-text">${todo.text}</span>
+            <span class="todo-text">${window.havenText(todo.text)}</span>
             <i class="fas fa-trash todo-del" onclick="deleteTodo(${i})"></i>
         </li>
     `).join('');

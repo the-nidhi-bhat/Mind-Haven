@@ -3,7 +3,7 @@ const toggleBtn = document.getElementById('themeToggle');
 
 function applyTheme(theme) {
     rootEl.setAttribute('data-theme', theme);
-    localStorage.setItem('mh_theme', theme);
+    window.havenRecords.setItem('mh_theme', theme);
     if (theme === 'dark') {
         toggleBtn.innerHTML = '<i class="fas fa-sun"></i><span id="themeLabel">Light</span>';
     } else {
@@ -11,7 +11,7 @@ function applyTheme(theme) {
     }
 }
 
-applyTheme(localStorage.getItem('mh_theme') || 'light');
+applyTheme(window.havenRecords.getItem('mh_theme') || 'light');
 
 toggleBtn.addEventListener('click', () => {
     const next = rootEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -40,8 +40,8 @@ renderMiniCalendar();
 // Check Access Function
 function checkHealingAccess(e) {
     e.preventDefault();
-    const raw = localStorage.getItem("mh_stress_assessment");
-    const currentUser = localStorage.getItem('mh_user') || sessionStorage.getItem('mh_user');
+    const raw = window.havenRecords.getItem("mh_stress_assessment");
+    const currentUser = window.havenRecords.getItem('mh_user') || sessionStorage.getItem('mh_user');
 
     if (!raw) {
         window.location.href = "/assessment";
@@ -52,7 +52,7 @@ function checkHealingAccess(e) {
         const data = JSON.parse(raw);
         // FORCE RETAKE if email missing or mismatch
         if (!data.userEmail || data.userEmail !== currentUser) {
-            localStorage.removeItem("mh_stress_assessment"); // Clean up
+            window.havenRecords.removeItem("mh_stress_assessment"); // Clean up
             window.location.href = "/assessment";
             return;
         }

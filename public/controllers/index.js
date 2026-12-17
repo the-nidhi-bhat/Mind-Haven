@@ -1,6 +1,6 @@
 // Dark mode sync via mh_theme
 function initTheme() {
-    const savedTheme = localStorage.getItem('mh_theme') || 'light';
+    const savedTheme = window.havenRecords.getItem('mh_theme') || 'light';
     document.documentElement.setAttribute('data-theme', savedTheme);
     const toggle = document.getElementById('themeToggle');
     const icon = toggle.querySelector('i');
@@ -17,7 +17,7 @@ document.getElementById('themeToggle').addEventListener('click', function () {
     const current = html.getAttribute('data-theme');
     const next = current === 'dark' ? 'light' : 'dark';
     html.setAttribute('data-theme', next);
-    localStorage.setItem('mh_theme', next);
+    window.havenRecords.setItem('mh_theme', next);
     const icon = this.querySelector('i');
     const text = this.querySelector('span');
     if (next === 'dark') {
@@ -34,7 +34,7 @@ document.getElementById('themeToggle').addEventListener('click', function () {
 initTheme();
 
 // Check auth status
-if (localStorage.getItem('mh_user') || sessionStorage.getItem('mh_user')) {
+if (window.havenRecords.getItem('mh_user') || sessionStorage.getItem('mh_user')) {
     const btn = document.getElementById('navSignInBtn');
     if (btn) {
         btn.textContent = 'Dashboard';

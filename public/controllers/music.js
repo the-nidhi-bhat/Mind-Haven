@@ -4,7 +4,7 @@ const toggleBtn = document.getElementById('themeToggle');
 
 function applyTheme(theme) {
     rootEl.setAttribute('data-theme', theme);
-    localStorage.setItem('mh_theme', theme);
+    window.havenRecords.setItem('mh_theme', theme);
     if (theme === 'dark') {
         toggleBtn.innerHTML = '<i class="fas fa-sun"></i> <span id="themeLabel">Light</span>';
     } else {
@@ -13,7 +13,7 @@ function applyTheme(theme) {
 }
 
 // Initialize
-const savedTheme = localStorage.getItem('mh_theme') || 'light';
+const savedTheme = window.havenRecords.getItem('mh_theme') || 'light';
 applyTheme(savedTheme);
 
 toggleBtn.addEventListener('click', () => {
@@ -25,14 +25,14 @@ toggleBtn.addEventListener('click', () => {
 // --- UTILITY FUNCTIONS FOR DATA PRIVACY ---
 function getUserKey(k) {
     // Check auth.js session or manual check
-    const user = localStorage.getItem('mh_user') || sessionStorage.getItem('mh_user');
+    const user = window.havenRecords.getItem('mh_user') || sessionStorage.getItem('mh_user');
     return user ? `${user}_${k}` : k;
 }
 
 function safeReadPlaylist() {
     try {
         const key = getUserKey('mh_playlist');
-        return JSON.parse(localStorage.getItem(key)) || [];
+        return JSON.parse(window.havenRecords.getItem(key)) || [];
     } catch {
         return [];
     }
@@ -40,7 +40,7 @@ function safeReadPlaylist() {
 
 function savePlaylist(data) {
     const key = getUserKey('mh_playlist');
-    localStorage.setItem(key, JSON.stringify(data));
+    window.havenRecords.setItem(key, JSON.stringify(data));
 }
 
 // --- PLAYLIST LOGIC ---
@@ -64,8 +64,8 @@ document.addEventListener('haven-ready', () => {
 
 // --- STORAGE MANAGEMENT ---
 function clearAppData() {
-    if (confirm("This will clear all your saved playlists and settings to fix the storage error. Continue?")) {
-        localStorage.removeItem("mh_playlist");
+    if (confirm("This will clear your saved playlist to fix the storage error. Continue?")) {
+        window.havenRecords.removeItem(getUserKey("mh_playlist"));
         
         alert("Storage cleared! The page will now reload.");
         window.location.reload();

@@ -1,6 +1,6 @@
 // ===== THEME MANAGEMENT =====
 function initTheme() {
-    const savedTheme = localStorage.getItem('mh_theme') || 'light';
+    const savedTheme = window.havenRecords.getItem('mh_theme') || 'light';
     document.documentElement.setAttribute('data-theme', savedTheme);
 
     const toggle = document.getElementById('themeToggle');
@@ -20,7 +20,7 @@ document.getElementById('themeToggle').addEventListener('click', function () {
     const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
 
     html.setAttribute('data-theme', newTheme);
-    localStorage.setItem('mh_theme', newTheme);
+    window.havenRecords.setItem('mh_theme', newTheme);
 
     const icon = this.querySelector('i');
     const text = this.querySelector('span');
@@ -39,14 +39,14 @@ document.getElementById('themeToggle').addEventListener('click', function () {
 // ===== UTILITY FUNCTIONS =====
 function getUserKey(k) {
     // Check both storages for the current user
-    const user = localStorage.getItem('mh_user') || sessionStorage.getItem('mh_user');
+    const user = window.havenRecords.getItem('mh_user') || sessionStorage.getItem('mh_user');
     return user ? `${user}_${k}` : k;
 }
 
 function safeRead(k) {
     try {
         const key = getUserKey(k);
-        return localStorage.getItem(key) ? JSON.parse(localStorage.getItem(key)) : null;
+        return window.havenRecords.getItem(key) ? JSON.parse(window.havenRecords.getItem(key)) : null;
     } catch {
         return null;
     }
@@ -55,7 +55,7 @@ function safeRead(k) {
 function safeReadArray(k) {
     try {
         const key = getUserKey(k);
-        return localStorage.getItem(key) ? JSON.parse(localStorage.getItem(key)) : [];
+        return window.havenRecords.getItem(key) ? JSON.parse(window.havenRecords.getItem(key)) : [];
     } catch {
         return [];
     }
@@ -63,7 +63,7 @@ function safeReadArray(k) {
 
 function saveData(k, v) {
     const key = getUserKey(k);
-    localStorage.setItem(key, JSON.stringify(v));
+    window.havenRecords.setItem(key, JSON.stringify(v));
 }
 
 // ===== JOURNAL FUNCTIONALITY =====
@@ -271,15 +271,15 @@ function renderEntries() {
         <div style="display:flex;gap:8px;">
           <span class="entry-mood">
             <span class="mood-badge">${moodEmojis[e.mood] || '😐'}</span>
-            <span style="font-size:0.75rem;color:var(--text-muted);">${e.wordCount} words</span>
+            <span style="font-size:0.75rem;color:var(--text-muted);">${window.havenText(e.wordCount)} words</span>
           </span>
           <button class="btn-secondary" onclick="deleteEntry(${entries.length - 1 - idx})">
             <i class="fas fa-trash"></i>
           </button>
         </div>
       </div>
-      <div class="entry-prompt">"${e.prompt}"</div>
-      <div class="entry-text">${e.text}</div>
+      <div class="entry-prompt">"${window.havenText(e.prompt)}"</div>
+      <div class="entry-text">${window.havenText(e.text)}</div>
     `;
         elements.entriesHistory.appendChild(div);
     });
@@ -372,7 +372,7 @@ function renderWorryList() {
 
     list.innerHTML = worries.map((w, i) => `
     <div class="worry-item">
-      <span class="worry-text">${w.text}</span>
+      <span class="worry-text">${window.havenText(w.text)}</span>
       <div class="worry-actions">
         <i class="fas fa-book-open" onclick="journalWorry(${i})" title="Journal about this"></i>
         <i class="fas fa-trash" onclick="deleteWorry(${i})" title="Release / Delete"></i>

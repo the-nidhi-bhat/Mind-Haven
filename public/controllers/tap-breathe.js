@@ -5,7 +5,7 @@ const cyclesEl = document.getElementById('cycles');
 const durationEl = document.getElementById('duration');
 
 // Theme
-const savedTheme = localStorage.getItem('mh_theme') || 'light';
+const savedTheme = window.havenRecords.getItem('mh_theme') || 'light';
 document.documentElement.setAttribute('data-theme', savedTheme);
 
 // State

@@ -2,8 +2,8 @@
     // Critical: Redirect to assessment if not completed
     (function () {
       try {
-        const raw = localStorage.getItem("mh_stress_assessment");
-        const currentUser = localStorage.getItem('mh_user') || sessionStorage.getItem('mh_user');
+        const raw = window.havenRecords.getItem("mh_stress_assessment");
+        const currentUser = window.havenRecords.getItem('mh_user') || sessionStorage.getItem('mh_user');
 
         if (!raw) { throw "No data"; }
 
@@ -27,7 +27,7 @@
       } catch (e) {
         console.warn("Redirecting because:", e);
         // Clear the invalid data to keep things clean
-        localStorage.removeItem("mh_stress_assessment");
+        window.havenRecords.removeItem("mh_stress_assessment");
         window.location.replace("/assessment");
       }
     })();

@@ -55,12 +55,12 @@
 
     function saveState() {
       const state = { currentQuestion, answers, profession, ageBand, age };
-      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      window.havenRecords.setItem(SAVE_KEY, JSON.stringify(state));
     }
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(SAVE_KEY);
+        const raw = window.havenRecords.getItem(SAVE_KEY);
         return raw ? JSON.parse(raw) : null;
       } catch {
         return null;
@@ -68,7 +68,7 @@
     }
 
     function clearState() {
-      localStorage.removeItem(SAVE_KEY);
+      window.havenRecords.removeItem(SAVE_KEY);
     }
 
     // Profile section
@@ -87,7 +87,7 @@
       age = ageVal ? Number(ageVal) : null;
 
       const profile = { ageBand, age, profession };
-      localStorage.setItem("mh_user_profile", JSON.stringify(profile));
+      window.havenRecords.setItem("mh_user_profile", JSON.stringify(profile));
 
       document.getElementById('profileSection').style.display = 'none';
       showQuestion(0);
@@ -329,14 +329,14 @@
         isTraumaHeavy,
         isLonely,
         primaryCategory,
-        userEmail: localStorage.getItem('mh_user') || sessionStorage.getItem('mh_user'),
+        userEmail: window.havenRecords.getItem('mh_user') || sessionStorage.getItem('mh_user'),
         createdAt: new Date().toISOString()
       };
 
-      localStorage.setItem("mh_stress_assessment", JSON.stringify(assessmentData));
-      localStorage.setItem("mh_user_type", userType); // Direct access for other pages
-      if (isTraumaHeavy) localStorage.setItem("mh_modifier_trauma", "true");
-      if (isLonely) localStorage.setItem("mh_modifier_loneliness", "true");
+      window.havenRecords.setItem("mh_stress_assessment", JSON.stringify(assessmentData));
+      window.havenRecords.setItem("mh_user_type", userType); // Direct access for other pages
+      if (isTraumaHeavy) window.havenRecords.setItem("mh_modifier_trauma", "true");
+      if (isLonely) window.havenRecords.setItem("mh_modifier_loneliness", "true");
 
       clearState();
 

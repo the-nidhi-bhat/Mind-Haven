@@ -2,7 +2,7 @@
 const themeToggle = document.getElementById('themeToggle');
 const body = document.body;
 
-const savedTheme = localStorage.getItem('theme') ||
+const savedTheme = window.havenRecords.getItem('theme') ||
     (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
 body.setAttribute('data-theme', savedTheme);
@@ -12,7 +12,7 @@ themeToggle.addEventListener('click', () => {
     const newTheme = currentTheme === 'light' ? 'dark' : 'light';
 
     body.setAttribute('data-theme', newTheme);
-    localStorage.setItem('theme', newTheme);
+    window.havenRecords.setItem('theme', newTheme);
     tone();
 });
 
