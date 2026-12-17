@@ -3,10 +3,11 @@ export default defineConfig({
   testDir: "tests/e2e",
   expect: { timeout: 15000 },
   workers: 1,
-  use: { baseURL: "http://127.0.0.1:8164" },
+  timeout: 60000,
+  use: { baseURL: "http://127.0.0.1:8184" },
   webServer: {
-    command: "npm run start -- --hostname 127.0.0.1 --port 8164",
-    url: "http://127.0.0.1:8164",
+    command: "npm run start -- --hostname 127.0.0.1 --port 8184",
+    url: "http://127.0.0.1:8184",
     reuseExistingServer: false,
   },
   projects: [

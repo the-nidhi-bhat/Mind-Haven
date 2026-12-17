@@ -98,6 +98,7 @@ test("journal text survives reload and renders as plain text", async ({
 });
 test("switching focus modes sets the correct duration", async ({ page }) => {
   await page.goto("/pomodoro");
+  await expect(page).toHaveTitle("Focus Timer");
   await page.locator("#btn-short").click();
   await expect(page.locator("#timer")).toHaveText("05:00");
   await page.locator("#btn-long").click();
@@ -105,8 +106,7 @@ test("switching focus modes sets the correct duration", async ({ page }) => {
 });
 test("login from a stored account reaches the dashboard", async ({ page }) => {
   await page.goto("/sign-in");
-  await page.evaluate(() => sessionStorage.removeItem("mh_user"));
-  await page.goto("/sign-in");
+
   await expect(page.locator("html")).toHaveAttribute(
     "data-theme",
     /light|dark/,
@@ -117,13 +117,93 @@ test("login from a stored account reaches the dashboard", async ({ page }) => {
   await page.locator("#password").fill(password);
   await page.locator("#submitBtn").click();
   await expect(page).toHaveURL(/journey$/);
-  await page.evaluate(() => {
-    localStorage.removeItem("mh_user");
-    sessionStorage.removeItem("mh_user");
-  });
-  await page.goto("/sign-in");
+  await expect(page.locator("#miniCalendar")).not.toBeEmpty();
+  await page.locator('[aria-label="Sign Out"]').click();
+  await expect(page).toHaveURL(/sign-in$/);
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-theme",
+    /light|dark/,
+  );
   await page.locator("#email").fill("college@example.invalid");
   await page.locator("#password").fill(password);
   await page.locator("#submitBtn").click();
   await expect(page).toHaveURL(/journey$/);
+});
+test("dashboard calendar and navigation retain their layout", async ({
+  page,
+}) => {
+  await page.goto("/journey");
+  await expect(page.locator("#miniCalendar")).toHaveCSS("display", "grid");
+  await expect(page.locator("#miniCalendar > div")).toHaveCount(
+    await page.evaluate(() => {
+      const now = new Date();
+      return (
+        7 +
+        new Date(now.getFullYear(), now.getMonth(), 1).getDay() +
+        new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
+      );
+    }),
+  );
+  await expect(page.locator(".nav-right")).toHaveCSS("gap", "10px");
+  await page.locator("#themeToggle").click();
+  await expect(page.locator("#themeLabel")).toHaveText("Light");
+  await page.goto("/games");
+  await expect(page.locator(".nav-right")).toHaveCSS("gap", "16px");
+  await expect(page.locator(".nav-right")).toHaveCSS("display", "flex");
+});
+test("mood note persists and is escaped", async ({ page }) => {
+  await page.goto("/mood-tracker");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.locator("#moodScale [data-mood]").first().click();
+  await page.locator("#moodNote").fill("<b>fictional study break</b>");
+  await page.locator("#saveMood").click();
+  await expect(page.locator("#moodHistory")).toContainText(
+    "<b>fictional study break</b>",
+  );
+  await page.reload();
+  await expect(page.locator("#moodHistory")).toContainText(
+    "<b>fictional study break</b>",
+  );
+});
+test("meditation audio controls handle playback and pause", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    HTMLMediaElement.prototype.play = async function () {
+      this.dataset.playing = "yes";
+    };
+    HTMLMediaElement.prototype.pause = function () {
+      this.dataset.playing = "no";
+    };
+  });
+  await page.goto("/meditation");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.locator("#musicToggle").click();
+  await expect(page.locator("#bgMusic")).toHaveAttribute("data-playing", "yes");
+  await page.locator("#musicToggle").click();
+  await expect(page.locator("#bgMusic")).toHaveAttribute("data-playing", "no");
+});
+test("denied microphone keeps keyboard chat available", async ({ page }) => {
+  await page.addInitScript(() => {
+    class Denied {
+      onerror?: (e: { error: string }) => void;
+      start() {
+        this.onerror?.({ error: "not-allowed" });
+      }
+      abort() {}
+    }
+    Object.defineProperty(window, "SpeechRecognition", { value: Denied });
+  });
+  await page.goto("/chatbot");
+  await expect(page.locator(".bot-msg")).toHaveCount(3);
+  let notice = "";
+  page.once("dialog", async (dialog) => {
+    notice = dialog.message();
+    await dialog.dismiss();
+  });
+  await page.locator("#mic-btn").click();
+  await expect.poll(() => notice).toContain("Microphone access blocked");
+  await page.locator("#user-input").fill("show tasks");
+  await page.locator("#send-btn").click();
+  await expect(page.locator(".bot-msg").last()).toContainText("Task Manager");
 });
