@@ -16,9 +16,11 @@ export function mount() {
   ];
 
   // Audio Context
-  const actx = new AudioContext();
+  let actx: AudioContext | undefined;
   function playPop() {
-    if (actx.state === "suspended") actx.resume();
+    if (!window.AudioContext) return;
+    actx ??= new AudioContext();
+    if (actx.state === "suspended") void actx.resume().catch(() => {});
     const osc = actx.createOscillator();
     const gain = actx.createGain();
     osc.frequency.setValueAtTime(400 + Math.random() * 400, actx.currentTime);
@@ -94,6 +96,7 @@ export function mount() {
   function spawnParticles(x: number, y: number) {
     for (let i = 0; i < 8; i++) {
       const p = document.createElement("div");
+      p.className = "bubble-particle";
       p.style.position = "absolute";
       p.style.width = "6px";
       p.style.height = "6px";
@@ -116,20 +119,30 @@ export function mount() {
     }
   }
 
-  // Loop
-  window.setInterval(createBubble, 800);
-
-  // Initial Bubbles
-  for (let i = 0; i < 5; i++) {
-    window.setTimeout(createBubble, i * 300);
-  }
-
-  window.onblur = () => {
+  const interval = window.setInterval(createBubble, 800);
+  const initial = Array.from({ length: 5 }, (_, i) =>
+    window.setTimeout(createBubble, i * 300),
+  );
+  const pause = () => {
     isActive = false;
   };
-  window.onfocus = () => {
+  const resume = () => {
     isActive = true;
   };
-
-  return {};
+  window.addEventListener("blur", pause);
+  window.addEventListener("focus", resume);
+  return () => {
+    pause();
+    window.removeEventListener("blur", pause);
+    window.removeEventListener("focus", resume);
+    clearInterval(interval);
+    initial.forEach((id) => clearTimeout(id));
+    for (const child of Array.from(gameArea.children)) {
+      if (child.matches(".bubble,.bubble-particle")) {
+        gsap.killTweensOf(child);
+        child.remove();
+      }
+    }
+    void actx?.close().catch(() => {});
+  };
 }
