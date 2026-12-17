@@ -4,12 +4,12 @@
 |---|---|---|
 | Next production build | Passed | 37 static outputs including framework routes, dynamic /api/chat |
 | TypeScript | Passed | Strict typed source and tests. Browser JavaScript controllers are outside this check. |
-| ESLint | 0 errors, 66 warnings | Intermediate route build. Repeat after the latest controller changes. |
-| Vitest | 10 passed | Mocked SDK, including failures and consent |
+| ESLint | 0 errors, 66 warnings | Latest local run. Formatting passed. |
+| Vitest | 16 passed | Mocked SDK, storage, escaping and local dictionary |
 | Playwright | 12 cases passed | Chromium, Firefox, WebKit and mobile Chromium. Guest redirect and reload, sign-up verifier, markup as chat text |
-| npm audit | Zero findings at scan time | Full tree after adding offline libraries, before the final type package |
+| npm audit | Zero findings at scan time | Full tree after clean install |
 | Visual | 340 pairs measured | Initial build, synthetic accounts, external resources blocked |
-| Documentation | Relative targets resolved | 680 comparison links. Mermaid rendering and report layout review pending. |
+| Documentation | Relative targets resolved | 680 comparison links. Seven Mermaid diagrams rendered locally. PDF contact sheet checked, Word pagination unverified. |
 
 The first browser attempts included a stale request filter and startup timing races. The corrected suite uses a dedicated port and waits for initialization. Results are local. Remote Actions, real microphone input, audible synthesis, online media, full record ownership, all tool workflows, live Gemini and Firebase remain unverified.
 

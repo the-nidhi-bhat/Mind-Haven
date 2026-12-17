@@ -113,7 +113,7 @@ Run `npm run typecheck`, `npm run lint`, `npm test` and `npm run build`. Use `np
 
 Pull requests and main pushes trigger validation. Use the Next.js Vercel preset with npm ci, npm run build and default output. Preview before promotion. [Rollback instructions](docs/ROLLBACK.md).
 
-Email accounts are local demonstrations. GitHub and reset links simulate success. Google requires a configured Firebase project. Storage is origin-specific, editable and unsuitable for sensitive records. Some tools still use shared keys. Use separate browser profiles. See [Gemini boundaries](docs/GEMINI_INTEGRATION.md).
+Email accounts are local demonstrations. GitHub and reset links simulate success. Google requires a configured Firebase project. Storage is origin-specific, editable and unsuitable for sensitive records. New tool data is scoped by account. Ambiguous older records remain untouched. Use separate browser profiles. See [Gemini boundaries](docs/GEMINI_INTEGRATION.md).
 
 ## Credits and license
 

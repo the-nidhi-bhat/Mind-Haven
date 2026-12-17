@@ -13,3 +13,7 @@
 - [x] Captured and linked 340 pairs. Replaced 40 original captures after identifying incomplete CSS loading. Interactive review still required.
 - [x] Created 37-section report drafts, checked DOCX archive integrity and PDF generation bounds. Visual review pending.
 - [ ] Convert remaining public/controllers JavaScript to typed React logic, isolate shared records, review all HTML insertion and complete feature coverage. Do not promote the current candidate.
+- [x] Clean npm ci --prefer-online --no-audit succeeded after stale metadata failure. Separate npm audit found zero vulnerabilities.
+- [x] Runtime uses typed record access and dictionary. Latest checks passed for typecheck, lint (66 warnings), 16 unit tests, 12 browser checks, production build and formatting.
+- [x] Rendered all seven Mermaid diagrams locally. PDF 11 pages reviewed at thumbnail scale, DOCX 37 headings and five figures read back.
+- [ ] Recheck final screenshots with online assets. Review residual controller JS, hardware behavior, remaining legacy injection sites, account lifecycle and external authentication before release. No production deployment.
