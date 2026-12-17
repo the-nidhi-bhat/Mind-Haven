@@ -4,7 +4,7 @@
 
 Mindful Haven brings journaling, focus timers, games and guided activities together in 34 Next.js pages. Explore as a guest using fictional data. The text companion runs activities locally and reserves Gemini conversations for eligible private developer tests.
 
-[Setup](#getting-started) · [Documentation](docs/README.md) · [Demo](docs/DEMO_GUIDE.md) · [Recovery](docs/ROLLBACK.md)
+[Open the live demo](https://mind-haven-rouge.vercel.app) · [Setup](#getting-started) · [Documentation](docs/README.md) · [Demo](docs/DEMO_GUIDE.md) · [Recovery](docs/ROLLBACK.md)
 
 ## Application screenshots
 
@@ -120,11 +120,15 @@ Chat has no microphone, speech synthesis or dictionary replies. Type **breathing
 
 ## Validation
 
+The [main release run](https://github.com/the-nidhi-bhat/Mind-Haven/actions/runs/50081897672) passed on [17d3b41](https://github.com/the-nidhi-bhat/Mind-Haven/commit/17d3b411653c4743e7548961708a09230b35d6c2). The matching local build passed 17 unit and API cases and 88 browser cases across Chromium, Firefox, WebKit and mobile Chromium. ESLint reported 88 warnings and zero errors.
+
+All 34 routes mounted in desktop and mobile Chromium against the production site. [Live verification and deployment details](docs/DEPLOYMENT.md) distinguish provider mocks from live checks. Google sign-in and actual Gemini generation remain unverified.
+
 Run `npm run audit:migration` or `npm run check:source` to detect legacy files or references. Run `npm run typecheck`, `npm run lint`, `npm test` and `npm run build`. Use `npm run start` for production-mode browsing. Install browsers with `npx playwright install chromium firefox webkit`, then run `npm run test:e2e`. Use `npm run format:check` to inspect formatting and `npm run format` to apply it.
 
 ## Release and privacy
 
-Pull requests and main pushes trigger validation. Use the Next.js Vercel preset with npm ci, npm run build and default output. Preview before promotion. [Rollback instructions](docs/ROLLBACK.md).
+Pull requests and main pushes trigger validation. The Vercel Hobby project tracks main and builds with Node 24, npm ci and npm run build. Review checks before merging because a main push also triggers deployment. [Rollback instructions](docs/ROLLBACK.md).
 
 Email accounts are local demonstrations. GitHub and reset links simulate success. Google requires a configured Firebase project. Storage is origin-specific, editable and unsuitable for sensitive records. New tool data is scoped by account. Ambiguous older records remain untouched. Use separate browser profiles. See [Gemini boundaries](docs/GEMINI_INTEGRATION.md).
 
