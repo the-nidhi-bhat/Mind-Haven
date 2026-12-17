@@ -2,7 +2,7 @@
 
 *A little space to pause, reflect and reconnect.*
 
-A college engineering project exploring browser-based wellness tools and a local conversational companion. This migration branch is under review. Production and live Gemini have not been verified.
+A college engineering project exploring browser-based wellness tools and a local conversational companion. The application uses typed feature modules and React pages. Production and live Gemini have not been verified.
 
 [Setup](#getting-started) · [Documentation](docs/README.md) · [Demo](docs/DEMO_GUIDE.md) · [Recovery](docs/ROLLBACK.md)
 
@@ -87,7 +87,7 @@ sequenceDiagram
 Use Node 24 and npm in PowerShell.
 
 ```powershell
-git clone --branch feature/typescript-gemini-migration https://github.com/the-nidhi-bhat/Mind-Haven.git
+git clone https://github.com/the-nidhi-bhat/Mind-Haven.git
 cd Mind-Haven
 npm ci
 Copy-Item .env.example .env.local
@@ -98,7 +98,7 @@ Open http://localhost:3000. Leave Gemini disabled. Use fictional information onl
 
 | Layer | Tools |
 |---|---|
-| UI | Next.js 16, React 19, TypeScript 5, original CSS |
+| UI | Next.js 16, React 19, TypeScript 5, Tailwind CSS 4 utilities, CSS Modules and page styles |
 | Browser behavior | Typed feature modules, React event handlers and browser APIs |
 | Server | Node 24, Zod 4, Google Gen AI SDK 3 |
 | Checks | Vitest, Playwright, ESLint, Prettier, GitHub Actions |
@@ -107,13 +107,17 @@ The 34 pages use TSX. Routes and the chat API live in `src/app`. Page interactio
 
 ## Validation
 
-Run `npm run check:source` to detect legacy files or references. Run `npm run typecheck`, `npm run lint`, `npm test` and `npm run build`. Use `npm run start` for production-mode browsing. Install browsers with `npx playwright install chromium firefox webkit`, then run `npm run test:e2e`. Use `npm run format:check` to inspect formatting and `npm run format` to apply it.
+Run `npm run audit:migration` or `npm run check:source` to detect legacy files or references. Run `npm run typecheck`, `npm run lint`, `npm test` and `npm run build`. Use `npm run start` for production-mode browsing. Install browsers with `npx playwright install chromium firefox webkit`, then run `npm run test:e2e`. Use `npm run format:check` to inspect formatting and `npm run format` to apply it.
 
 ## Release and privacy
 
 Pull requests and main pushes trigger validation. Use the Next.js Vercel preset with npm ci, npm run build and default output. Preview before promotion. [Rollback instructions](docs/ROLLBACK.md).
 
 Email accounts are local demonstrations. GitHub and reset links simulate success. Google requires a configured Firebase project. Storage is origin-specific, editable and unsuitable for sensitive records. New tool data is scoped by account. Ambiguous older records remain untouched. Use separate browser profiles. See [Gemini boundaries](docs/GEMINI_INTEGRATION.md).
+
+## Styling and navigation
+
+Dashboard and games navigation use prefixed Tailwind utilities. The dashboard calendar uses a CSS Module. Preflight is omitted to preserve existing browser defaults. Route styles in `public` still define the original gradients, motion, spacing and breakpoints. The Google popup loads the modular Firebase SDK only when requested and configured.
 
 ## Credits and license
 

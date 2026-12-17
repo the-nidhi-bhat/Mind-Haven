@@ -62,7 +62,7 @@ Use Node 24, npm, Git and current Playwright browser binaries. A secure browser 
 
 ## 15. Technology stack
 
-Next.js 16 and React 19 render pages. TypeScript 5 checks the typed subset. Zod validates requests. The Google Gen AI SDK runs in Node. Vitest and Playwright address different verification layers.
+Next.js 16 and React 19 render pages. TypeScript 5 checks application modules, scripts and tests. Zod validates requests. The Google Gen AI SDK runs in Node. Vitest and Playwright address different verification layers.
 
 ## 16. System architecture
 
@@ -108,7 +108,7 @@ Storage belongs to an origin and browser profile. Remember Me chooses persistent
 
 ## 25. Frontend implementation
 
-React handles markup and routes. Client effects initialize typed feature modules. The original global CSS is retained for fidelity. Changes to asset loading need comparison on an online browser.
+React handles markup and routes. Client effects initialize typed feature modules. Tailwind 4 utilities handle shared alignment and spacing. A CSS Module scopes the dashboard calendar. Existing page styles preserve custom motion and typography. Changes to asset loading need comparison on an online browser.
 
 ## 26. Backend implementation
 
