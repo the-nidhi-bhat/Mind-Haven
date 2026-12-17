@@ -8,3 +8,4 @@
 - [ ] Review visual differences, audit, reports, CI, preview and production before merging. Keep Gemini off on public hosts.
 - [x] 340 baseline WebPs decoded and dimension checked. npm runtime audit reported zero vulnerabilities. Generated React routes, controller migration ongoing.
 - [x] Ten Vitest route cases passed with SDK mocked. Localhost-only opt-in uses allowlisted prompts. Initial strict compiler run after authentication conversion produced no diagnostics. Browser verification pending.
+- [x] Initial Next production build completed for 34 pages and API. First lint found ten anchor errors. Links corrected, recheck pending. Offline captures report missing external GSAP. Source pattern scan found no matching key formats in new source or Markdown.
