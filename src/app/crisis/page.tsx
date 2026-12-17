@@ -1,7 +1,10 @@
 "use client";
-import { Controllers } from "../Controllers";
-const scripts = ["/controllers/crisis.js"];
+import { useEffect } from "react";
+
 export default function Page() {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
   return (
     <>
       <title>{"Crisis Support - You're Not Alone | Mindful Haven"}</title>
@@ -827,7 +830,6 @@ export default function Page() {
           </a>{" "}
         </div>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }
