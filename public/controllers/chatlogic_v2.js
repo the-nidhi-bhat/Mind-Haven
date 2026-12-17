@@ -75,7 +75,6 @@ try {
         }
     }
 } catch (e) {
-    console.log("Could not load state:", e);
 }
 
 function saveLifeState() {
@@ -96,20 +95,17 @@ if (recognition) {
     recognition.interimResults = false;
 
     recognition.onstart = () => {
-        console.log("Mic started");
         const micBtn = document.getElementById('mic-btn');
         if (micBtn) micBtn.classList.add('listening'); // Add visual cue if css supports
     };
 
     recognition.onend = () => {
-        console.log("Mic stopped");
         const micBtn = document.getElementById('mic-btn');
         if (micBtn) micBtn.classList.remove('listening');
     };
 
     recognition.onresult = (event) => {
         const transcript = event.results[0][0].transcript;
-        console.log("Heard:", transcript);
         const inputField = document.getElementById('user-input');
         if (inputField) {
             inputField.value = transcript;
@@ -616,9 +612,7 @@ function speak(text) {
 
         if (chosenVoice) {
             utterThis.voice = chosenVoice;
-            console.log("Selected voice:", chosenVoice.name);
         } else {
-            console.log("No specific voice found, using default.");
         }
 
         // PARAMETERS - FIX: PITCH MUST BE 0-2 (1 is default)
@@ -846,7 +840,6 @@ function startListening() {
     if (recognition) {
         try {
             recognition.start();
-            console.log("Listening...");
         } catch (e) {
             console.error("Already engaged", e);
             // Maybe stop and restart?
