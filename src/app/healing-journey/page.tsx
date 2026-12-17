@@ -1,11 +1,8 @@
 "use client";
-import { Controllers } from "../Controllers";
-const scripts = [
-  "/controllers/auth.js",
-  "/controllers/healing-journey-inline.js",
-  "/controllers/healing-journey.js",
-];
+import { useActions } from "../useActions";
+import { mount } from "../../features/healing-journey";
 export default function Page() {
+  useActions(mount, true);
   return (
     <>
       <link rel="stylesheet" href="/healing-journey-inline.css" />
@@ -400,7 +397,6 @@ export default function Page() {
       >
         {"SOS"}
       </button>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

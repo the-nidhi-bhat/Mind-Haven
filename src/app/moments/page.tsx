@@ -1,7 +1,8 @@
 "use client";
-import { Controllers, invoke } from "../Controllers";
-const scripts = ["/controllers/moments-inline.js"];
+import { useActions } from "../useActions";
+import { mount } from "../../features/moments";
 export default function Page() {
+  const actions = useActions(mount, false);
   return (
     <>
       <title>{"Happy Moments | Mindful Haven"}</title>
@@ -128,7 +129,7 @@ export default function Page() {
                 type={"button"}
                 className={"emoji-btn active"}
                 onClick={() => {
-                  invoke("selectEmoji", "😊");
+                  actions.current?.selectEmoji("😊");
                 }}
               >
                 {"😊"}
@@ -137,7 +138,7 @@ export default function Page() {
                 type={"button"}
                 className={"emoji-btn"}
                 onClick={() => {
-                  invoke("selectEmoji", "😍");
+                  actions.current?.selectEmoji("😍");
                 }}
               >
                 {"😍"}
@@ -146,7 +147,7 @@ export default function Page() {
                 type={"button"}
                 className={"emoji-btn"}
                 onClick={() => {
-                  invoke("selectEmoji", "😌");
+                  actions.current?.selectEmoji("😌");
                 }}
               >
                 {"😌"}
@@ -155,7 +156,7 @@ export default function Page() {
                 type={"button"}
                 className={"emoji-btn"}
                 onClick={() => {
-                  invoke("selectEmoji", "🥰");
+                  actions.current?.selectEmoji("🥰");
                 }}
               >
                 {"🥰"}
@@ -164,7 +165,7 @@ export default function Page() {
                 type={"button"}
                 className={"emoji-btn"}
                 onClick={() => {
-                  invoke("selectEmoji", "✨");
+                  actions.current?.selectEmoji("✨");
                 }}
               >
                 {"✨"}
@@ -174,7 +175,7 @@ export default function Page() {
               type={"button"}
               className={"add-btn"}
               onClick={() => {
-                invoke("addMoment");
+                actions.current?.addMoment();
               }}
             >
               {"📷 Capture Moment"}
@@ -235,7 +236,6 @@ export default function Page() {
           {"Back"}
         </a>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

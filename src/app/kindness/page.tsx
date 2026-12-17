@@ -1,7 +1,8 @@
 "use client";
-import { Controllers, invoke } from "../Controllers";
-const scripts = ["/controllers/kindness-inline.js"];
+import { useActions } from "../useActions";
+import { mount } from "../../features/kindness";
 export default function Page() {
+  const actions = useActions(mount, false);
   return (
     <>
       <title>{"Kindness Challenge | Mindful Haven"}</title>
@@ -94,7 +95,7 @@ export default function Page() {
             <button
               className={"complete-btn"}
               onClick={() => {
-                invoke("completeChallenge");
+                actions.current?.completeChallenge();
               }}
             >
               {"✓ Mark as Complete"}
@@ -146,7 +147,7 @@ export default function Page() {
           <div
             className={"kindness-item"}
             onClick={() => {
-              invoke("setChallenge", "Compliment someone genuinely");
+              actions.current?.setChallenge("Compliment someone genuinely");
             }}
           >
             {" "}
@@ -162,7 +163,7 @@ export default function Page() {
           <div
             className={"kindness-item"}
             onClick={() => {
-              invoke("setChallenge", "Help a friend with their work");
+              actions.current?.setChallenge("Help a friend with their work");
             }}
           >
             {" "}
@@ -178,7 +179,7 @@ export default function Page() {
           <div
             className={"kindness-item"}
             onClick={() => {
-              invoke("setChallenge", "Send a thank you message");
+              actions.current?.setChallenge("Send a thank you message");
             }}
           >
             {" "}
@@ -194,7 +195,7 @@ export default function Page() {
           <div
             className={"kindness-item"}
             onClick={() => {
-              invoke("setChallenge", "Share your snacks or lunch");
+              actions.current?.setChallenge("Share your snacks or lunch");
             }}
           >
             {" "}
@@ -210,7 +211,7 @@ export default function Page() {
           <div
             className={"kindness-item"}
             onClick={() => {
-              invoke("setChallenge", "Listen without interrupting");
+              actions.current?.setChallenge("Listen without interrupting");
             }}
           >
             {" "}
@@ -226,7 +227,7 @@ export default function Page() {
           <div
             className={"kindness-item"}
             onClick={() => {
-              invoke("setChallenge", "Clean up someone else's mess");
+              actions.current?.setChallenge("Clean up someone else's mess");
             }}
           >
             {" "}
@@ -241,7 +242,7 @@ export default function Page() {
           <div
             className={"kindness-item"}
             onClick={() => {
-              invoke("setChallenge", "Smile at 5 strangers");
+              actions.current?.setChallenge("Smile at 5 strangers");
             }}
           >
             {" "}
@@ -256,7 +257,7 @@ export default function Page() {
           <div
             className={"kindness-item"}
             onClick={() => {
-              invoke("setChallenge", "Donate something you don't need");
+              actions.current?.setChallenge("Donate something you don't need");
             }}
           >
             {" "}
@@ -310,7 +311,6 @@ export default function Page() {
           {"Back"}
         </a>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

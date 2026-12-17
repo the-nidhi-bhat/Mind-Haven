@@ -1,7 +1,8 @@
 "use client";
-import { Controllers, invoke } from "../Controllers";
-const scripts = ["/controllers/wins-inline.js"];
+import { useActions } from "../useActions";
+import { mount } from "../../features/wins";
 export default function Page() {
+  const actions = useActions(mount, false);
   return (
     <>
       <title>{"Celebrate Wins | Mindful Haven"}</title>
@@ -100,7 +101,7 @@ export default function Page() {
                 className={"type-btn active"}
                 id={"bigBtn"}
                 onClick={() => {
-                  invoke("selectType", "big");
+                  actions.current?.selectType("big");
                 }}
               >
                 {"🏆 Big Win"}
@@ -109,7 +110,7 @@ export default function Page() {
                 className={"type-btn"}
                 id={"smallBtn"}
                 onClick={() => {
-                  invoke("selectType", "small");
+                  actions.current?.selectType("small");
                 }}
               >
                 {"⭐ Small Win"}
@@ -118,7 +119,7 @@ export default function Page() {
             <button
               className={"add-btn"}
               onClick={() => {
-                invoke("addWin");
+                actions.current?.addWin();
               }}
             >
               {"Add Win"}
@@ -181,7 +182,6 @@ export default function Page() {
           {"Back"}
         </a>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

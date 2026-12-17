@@ -1,7 +1,8 @@
 "use client";
-import { Controllers, invoke } from "../Controllers";
-const scripts = ["/controllers/auth.js", "/controllers/mood-tracker.js"];
+import { useActions } from "../useActions";
+import { mount } from "../../features/mood-tracker";
 export default function Page() {
+  const actions = useActions(mount, true);
   return (
     <>
       <title>{"Mood Tracker | Mindful Haven"}</title>
@@ -279,7 +280,7 @@ export default function Page() {
                   className={"period-btn active"}
                   data-period={"7"}
                   onClick={() => {
-                    invoke("changePeriod", 7);
+                    actions.current?.changePeriod(7);
                   }}
                 >
                   {"7 Days"}
@@ -288,7 +289,7 @@ export default function Page() {
                   className={"period-btn"}
                   data-period={"14"}
                   onClick={() => {
-                    invoke("changePeriod", 14);
+                    actions.current?.changePeriod(14);
                   }}
                 >
                   {"14 Days"}
@@ -297,7 +298,7 @@ export default function Page() {
                   className={"period-btn"}
                   data-period={"30"}
                   onClick={() => {
-                    invoke("changePeriod", 30);
+                    actions.current?.changePeriod(30);
                   }}
                 >
                   {"30 Days"}
@@ -351,7 +352,6 @@ export default function Page() {
           {"Journal"}
         </a>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

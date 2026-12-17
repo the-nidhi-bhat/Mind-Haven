@@ -1,7 +1,8 @@
 "use client";
-import { Controllers, invoke } from "../Controllers";
-const scripts = ["/controllers/auth.js", "/controllers/assessment-inline.js"];
+import { useActions } from "../useActions";
+import { mount } from "../../features/assessment";
 export default function Page() {
+  const actions = useActions(mount, true);
   return (
     <>
       <title>{"Assessment | Mindful Haven"}</title>
@@ -146,7 +147,7 @@ export default function Page() {
             <button
               className={"btn-emergency btn-continue-assessment"}
               onClick={() => {
-                invoke("closeEmergencyModal");
+                actions.current?.closeEmergencyModal();
               }}
             >
               {"Continue to My\n          Assessment"}
@@ -256,7 +257,6 @@ export default function Page() {
           </section>{" "}
         </div>{" "}
       </main>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

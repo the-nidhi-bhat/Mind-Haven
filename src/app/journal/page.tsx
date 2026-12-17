@@ -1,11 +1,8 @@
 "use client";
-import { Controllers, invoke } from "../Controllers";
-const scripts = [
-  "/controllers/auth.js",
-  "https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js",
-  "/controllers/journal.js",
-];
+import { useActions } from "../useActions";
+import { mount } from "../../features/journal";
 export default function Page() {
+  const actions = useActions(mount, true);
   return (
     <>
       <title>{"Journal & Worry Jar | Mindful Haven"}</title>
@@ -168,7 +165,7 @@ export default function Page() {
                 className={"prompt-box"}
                 id={"promptBox"}
                 onClick={() => {
-                  invoke("newPrompt");
+                  actions.current?.newPrompt();
                 }}
               >
                 {" "}
@@ -222,7 +219,7 @@ export default function Page() {
                 id={"theJar"}
                 className={"jar-container"}
                 onClick={() => {
-                  invoke("openJar");
+                  actions.current?.openJar();
                 }}
               >
                 {" "}
@@ -251,7 +248,7 @@ export default function Page() {
                 <button
                   className={"btn-add-worry"}
                   onClick={() => {
-                    invoke("addWorry");
+                    actions.current?.addWorry();
                   }}
                 >
                   {" "}
@@ -275,7 +272,7 @@ export default function Page() {
             <i
               className={"fas fa-times close-modal"}
               onClick={() => {
-                invoke("closeWorryModal");
+                actions.current?.closeWorryModal();
               }}
             ></i>{" "}
           </div>{" "}
@@ -301,7 +298,6 @@ export default function Page() {
           {"Journal"}
         </a>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }
