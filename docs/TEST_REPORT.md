@@ -4,9 +4,9 @@
 |---|---|---|
 | Next production build | Passed | 37 static outputs including framework routes, dynamic /api/chat |
 | TypeScript | Passed | Strict typed source and tests. Browser JavaScript controllers are outside this check. |
-| ESLint | 0 errors, 66 warnings | Latest local run. Formatting passed. |
+| ESLint | 0 errors, 66 warnings before HomeLink | Follow-up lint of HomeLink, crisis and browser tests had two warnings and no errors. Formatting passed before that change. |
 | Vitest | 16 passed | Mocked SDK, storage, escaping and local dictionary |
-| Playwright | 12 cases passed | Chromium, Firefox, WebKit and mobile Chromium. Guest redirect and reload, sign-up verifier, markup as chat text |
+| Playwright | 16 cases passed | Chromium, Firefox, WebKit and mobile Chromium. Guest redirect and reload, sign-up verifier, markup as chat text, dashboard return and theme toggle |
 | npm audit | Zero findings at scan time | Full tree after clean install |
 | Visual | 340 pairs measured | Initial build, synthetic accounts, external resources blocked |
 | Documentation | Relative targets resolved | 680 comparison links. Seven Mermaid diagrams rendered locally. PDF contact sheet checked, Word pagination unverified. |

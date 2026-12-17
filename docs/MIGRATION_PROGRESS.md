@@ -17,3 +17,4 @@
 - [x] Runtime uses typed record access and dictionary. Latest checks passed for typecheck, lint (66 warnings), 16 unit tests, 12 browser checks, production build and formatting.
 - [x] Rendered all seven Mermaid diagrams locally. PDF 11 pages reviewed at thumbnail scale, DOCX 37 headings and five figures read back.
 - [ ] Recheck final screenshots with online assets. Review residual controller JS, hardware behavior, remaining legacy injection sites, account lifecycle and external authentication before release. No production deployment.
+- [x] Shared HomeLink resets the document between controller contexts. Expanded suite passed all 16 browser checks. Removed crisis click logging. Remaining 33 browser controller files require further migration.
