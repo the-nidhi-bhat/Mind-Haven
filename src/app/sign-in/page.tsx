@@ -1,9 +1,9 @@
 "use client";
 import { HomeLink } from "../HomeLink";
 import { useActions } from "../useActions";
-import { mount } from "../../features/sign-in";
+import { setup } from "../../lib/auth";
 export default function Page() {
-  useActions(mount, false);
+  useActions(setup, false);
   return (
     <>
       <title>{"Mindful Haven | Sign In"}</title>
