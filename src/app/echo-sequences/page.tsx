@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { HomeLink } from "../HomeLink";
 import { Controllers, invoke } from "../Controllers";
 const scripts = [
   "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js",
@@ -25,10 +25,10 @@ export default function Page() {
       <link rel="stylesheet" href="/echo-sequences-inline.css" />{" "}
       <nav>
         {" "}
-        <Link prefetch={false} href={"/"} className={"logo"}>
+        <HomeLink className={"logo"}>
           <i className={"fas fa-brain"}></i>
           {" Mindful Haven"}
-        </Link>{" "}
+        </HomeLink>{" "}
         <a href={"/games"} className={"btn-exit"}>
           {"Back"}
         </a>{" "}

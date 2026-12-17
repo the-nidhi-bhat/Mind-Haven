@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { HomeLink } from "../HomeLink";
 import { Controllers, invoke } from "../Controllers";
 const scripts = ["/controllers/auth.js", "/controllers/settings-inline.js"];
 export default function Page() {
@@ -21,11 +21,11 @@ export default function Page() {
       <link rel="stylesheet" href="/settings-inline.css" />{" "}
       <nav>
         {" "}
-        <Link prefetch={false} href={"/"} className={"logo"}>
+        <HomeLink className={"logo"}>
           {" "}
           <i className={"fas fa-brain"}></i>
           {" Mindful Haven\n        "}
-        </Link>{" "}
+        </HomeLink>{" "}
         <ul className={"nav-links"}>
           {" "}
           <li>

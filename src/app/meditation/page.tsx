@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { HomeLink } from "../HomeLink";
 import { Controllers, invoke } from "../Controllers";
 const scripts = ["/controllers/auth.js", "/controllers/meditation.js"];
 export default function Page() {
@@ -21,10 +21,10 @@ export default function Page() {
       <link rel={"stylesheet"} href={"/meditation.css"} />{" "}
       <nav>
         {" "}
-        <Link prefetch={false} href={"/"} className={"logo"}>
+        <HomeLink className={"logo"}>
           {" "}
           <i className={"fas fa-brain"}></i> <span>{"Mindful Haven"}</span>{" "}
-        </Link>{" "}
+        </HomeLink>{" "}
         <div className={"nav-right"}>
           {" "}
           <div

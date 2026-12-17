@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { HomeLink } from "../HomeLink";
 import { Controllers } from "../Controllers";
 const scripts = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID
   ? [
@@ -31,11 +31,11 @@ export default function Page() {
           {" "}
           <div className={"sign-header"}>
             {" "}
-            <Link prefetch={false} href={"/"} className={"logo"}>
+            <HomeLink className={"logo"}>
               {" "}
               <i className={"fas fa-brain"}></i>
               {" Mindful Haven\n        "}
-            </Link>{" "}
+            </HomeLink>{" "}
             <button className={"theme-toggle"} id={"themeToggle"}>
               {" "}
               <i className={"fas fa-sun"}></i> <span>{"Light"}</span>{" "}

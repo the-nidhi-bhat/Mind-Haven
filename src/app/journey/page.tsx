@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { HomeLink } from "../HomeLink";
 import { Controllers, invoke } from "../Controllers";
 const scripts = ["/controllers/auth.js", "/controllers/journey.js"];
 export default function Page() {
@@ -21,15 +21,15 @@ export default function Page() {
       <link rel={"stylesheet"} href={"/journey.css"} />{" "}
       <nav>
         {" "}
-        <Link prefetch={false} href={"/"} className={"logo"}>
+        <HomeLink className={"logo"}>
           {" "}
           <i className={"fas fa-brain"}></i>
           {" Mindful Haven\n    "}
-        </Link>{" "}
+        </HomeLink>{" "}
         <ul className={"nav-links"}>
           {" "}
           <li>
-            <Link prefetch={false} href={"/"}>{"Home"}</Link>
+            <HomeLink>{"Home"}</HomeLink>
           </li>{" "}
           <li>
             <a href={"/journal"}>{"Journal"}</a>
@@ -228,10 +228,10 @@ export default function Page() {
       </div>{" "}
       <div className={"mobile-bar"}>
         {" "}
-        <Link prefetch={false} href={"/"} className={"nav-item"}>
+        <HomeLink className={"nav-item"}>
           <i className={"fas fa-home"}></i>
           {"Home"}
-        </Link>{" "}
+        </HomeLink>{" "}
         <a href={"/journal"} className={"nav-item"}>
           <i className={"fas fa-book"}></i>
           {"Journal"}
