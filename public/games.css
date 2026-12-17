@@ -79,11 +79,6 @@ nav {
     font-size: 1.5rem;
 }
 
-.nav-right {
-    display: flex;
-    gap: 16px;
-    align-items: center;
-}
 
 .theme-toggle {
     display: flex;

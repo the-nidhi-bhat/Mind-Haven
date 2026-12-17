@@ -1,9 +1,11 @@
 "use client";
 import { HomeLink } from "../HomeLink";
-import { useActions } from "../useActions";
-import { mount } from "../../features/journey";
+import { useTheme } from "../useTheme";
+import { Calendar } from "./Calendar";
+import { signOut } from "../../lib/session";
+import { checkHealingAccess } from "../../features/journey";
 export default function Page() {
-  const actions = useActions(mount, true);
+  const { dark, toggle } = useTheme(true);
   return (
     <>
       <title>{"Mindful Haven | Dashboard"}</title>
@@ -42,16 +44,17 @@ export default function Page() {
             <a href={"/counselors"}>{"Connect"}</a>
           </li>{" "}
         </ul>{" "}
-        <div className={"nav-right"}>
+        <div className="nav-right mh:flex mh:items-center mh:gap-[10px]">
           {" "}
           <button
             className={"theme-toggle"}
-            id={"themeToggle"}
+            id="themeToggle"
+            onClick={toggle}
             aria-label={"Toggle night mode"}
           >
             {" "}
-            <i className={"fas fa-moon"}></i>{" "}
-            <span id={"themeLabel"}>{"Dark"}</span>{" "}
+            <i className={dark ? "fas fa-sun" : "fas fa-moon"} />
+            <span id="themeLabel">{dark ? "Light" : "Dark"}</span>{" "}
           </button>{" "}
           <a
             href={"/settings"}
@@ -69,7 +72,7 @@ export default function Page() {
           <button
             className={"theme-toggle"}
             onClick={() => {
-              actions.current?.signOut();
+              signOut();
             }}
             aria-label={"Sign Out"}
             style={{ marginLeft: "8px" }}
@@ -114,15 +117,7 @@ export default function Page() {
           </div>{" "}
           <div className={"hero-right"}>
             {" "}
-            <div className={"hero-right-header"}>
-              {" "}
-              <span>{"Monthly view"}</span>{" "}
-              <span
-                id={"miniMonthLabel"}
-                style={{ fontWeight: "600" }}
-              ></span>{" "}
-            </div>{" "}
-            <div className={"mini-cal-grid"} id={"miniCalendar"}></div>{" "}
+            <Calendar />{" "}
           </div>{" "}
         </div>{" "}
       </section>{" "}
@@ -169,7 +164,7 @@ export default function Page() {
           <a
             href={"#"}
             onClick={(event) => {
-              actions.current?.checkHealingAccess(event);
+              checkHealingAccess(event);
             }}
             className={"blue-btn"}
           >
