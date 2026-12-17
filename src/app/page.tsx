@@ -1,7 +1,17 @@
 "use client";
-import { Controllers } from "./Controllers";
-const scripts = ["/controllers/index.js"];
+import { useState, useEffect } from "react";
+import { useTheme } from "./useTheme";
 export default function Page() {
+  const { dark, toggle } = useTheme(false);
+  const [open, setOpen] = useState(false);
+  const [signed, setSigned] = useState(false);
+  useEffect(() => {
+    const sync = () =>
+      setSigned(Boolean(localStorage.mh_user || sessionStorage.mh_user));
+    sync();
+    window.addEventListener("pageshow", sync);
+    return () => window.removeEventListener("pageshow", sync);
+  }, []);
   return (
     <>
       <title>{"Mindful Haven | Your Digital Sanctuary"}</title>
@@ -25,11 +35,18 @@ export default function Page() {
           <i className={"fas fa-brain"}></i>
           {" Mindful Haven\n    "}
         </div>{" "}
-        <div className={"hamburger"} id={"hamburger"}>
+        <div
+          className={"hamburger"}
+          id="hamburger"
+          onClick={() => setOpen(!open)}
+        >
           {" "}
-          <i className={"fas fa-bars"}></i>{" "}
+          <i className={open ? "fas fa-times" : "fas fa-bars"}></i>{" "}
         </div>{" "}
-        <ul className={"nav-center"}>
+        <ul
+          className={open ? "nav-center active" : "nav-center"}
+          onClick={() => setOpen(false)}
+        >
           {" "}
           <li>
             <a href={"#overview"}>{"Overview"}</a>
@@ -43,12 +60,21 @@ export default function Page() {
         </ul>{" "}
         <div className={"nav-right"}>
           {" "}
-          <div className={"theme-toggle"} id={"themeToggle"}>
+          <div
+            className={dark ? "theme-toggle active" : "theme-toggle"}
+            id="themeToggle"
+            onClick={toggle}
+          >
             {" "}
-            <i className={"fas fa-sun"}></i> <span>{"Light"}</span>{" "}
+            <i className={dark ? "fas fa-moon" : "fas fa-sun"}></i>{" "}
+            <span>{dark ? "Dark" : "Light"}</span>{" "}
           </div>{" "}
-          <a href={"/sign-in"} className={"btn-learn"} id={"navSignInBtn"}>
-            {"Sign In"}
+          <a
+            href={signed ? "/journey" : "/sign-in"}
+            className={"btn-learn"}
+            id={"navSignInBtn"}
+          >
+            {signed ? "Dashboard" : "Sign In"}
           </a>{" "}
         </div>{" "}
       </nav>{" "}
@@ -424,7 +450,6 @@ export default function Page() {
           "\n    © 2025 Mindful Haven · Landing screen only. All features live in your Journey dashboard.\n  "
         }
       </footer>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
-import { Controllers, invoke } from "../Controllers";
-const scripts = ["/controllers/counselors.js"];
+import { useTheme } from "../useTheme";
 export default function Page() {
+  const { dark, toggle } = useTheme(false);
   return (
     <>
       <title>{"Counselors & Support | Mindful Haven"}</title>
@@ -41,9 +41,9 @@ export default function Page() {
             </a>
           </li>{" "}
         </ul>{" "}
-        <button className={"theme-toggle"} id={"themeToggle"}>
-          <i className={"fas fa-sun"}></i>
-          <span>{"Light"}</span>
+        <button className={"theme-toggle"} id="themeToggle" onClick={toggle}>
+          <i className={dark ? "fas fa-moon" : "fas fa-sun"}></i>
+          <span>{dark ? "Dark" : "Light"}</span>
         </button>{" "}
       </nav>{" "}
       <div className={"hero-container"}>
@@ -228,7 +228,11 @@ export default function Page() {
               <button
                 className={"book-btn"}
                 onClick={() => {
-                  invoke("bookSession", "Dr. Priya Sharma");
+                  alert(
+                    "📅 Booking session with " +
+                      "Dr. Priya Sharma" +
+                      "!\n\nYou will be redirected to the booking page.",
+                  );
                 }}
               >
                 {" "}
@@ -298,7 +302,11 @@ export default function Page() {
               <button
                 className={"book-btn"}
                 onClick={() => {
-                  invoke("bookSession", "Dr. Rajesh Kumar");
+                  alert(
+                    "📅 Booking session with " +
+                      "Dr. Rajesh Kumar" +
+                      "!\n\nYou will be redirected to the booking page.",
+                  );
                 }}
               >
                 {" "}
@@ -368,7 +376,11 @@ export default function Page() {
               <button
                 className={"book-btn"}
                 onClick={() => {
-                  invoke("bookSession", "Dr. Ananya Patel");
+                  alert(
+                    "📅 Booking session with " +
+                      "Dr. Ananya Patel" +
+                      "!\n\nYou will be redirected to the booking page.",
+                  );
                 }}
               >
                 {" "}
@@ -438,7 +450,11 @@ export default function Page() {
               <button
                 className={"book-btn"}
                 onClick={() => {
-                  invoke("bookSession", "Dr. Arjun Mehta");
+                  alert(
+                    "📅 Booking session with " +
+                      "Dr. Arjun Mehta" +
+                      "!\n\nYou will be redirected to the booking page.",
+                  );
                 }}
               >
                 {" "}
@@ -463,7 +479,6 @@ export default function Page() {
           {"Games"}
         </a>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

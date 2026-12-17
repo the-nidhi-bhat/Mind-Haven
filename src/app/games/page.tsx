@@ -1,8 +1,8 @@
 "use client";
 import { HomeLink } from "../HomeLink";
-import { Controllers } from "../Controllers";
-const scripts = ["/controllers/auth.js", "/controllers/games.js"];
+import { useTheme } from "../useTheme";
 export default function Page() {
+  const { dark, toggle } = useTheme(true);
   return (
     <>
       <title>{"Mind Games | Mindful Haven"}</title>
@@ -28,9 +28,10 @@ export default function Page() {
         </HomeLink>{" "}
         <div className={"nav-right"}>
           {" "}
-          <div className={"theme-toggle"} id={"themeToggle"}>
+          <div className={"theme-toggle"} id="themeToggle" onClick={toggle}>
             {" "}
-            <i className={"fas fa-sun"}></i> <span>{"Light"}</span>{" "}
+            <i className={dark ? "fas fa-moon" : "fas fa-sun"}></i>{" "}
+            <span>{dark ? "Dark" : "Light"}</span>{" "}
           </div>{" "}
           <a href={"/journey"} className={"btn-back"}>
             {"Dashboard"}
@@ -405,7 +406,6 @@ export default function Page() {
           {"Therapy"}
         </a>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

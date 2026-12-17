@@ -1,7 +1,20 @@
 "use client";
-import { Controllers } from "../Controllers";
-const scripts = ["/controllers/breathing.js"];
+import { useState, useEffect } from "react";
+const phases = ["Inhale", "Hold", "Exhale", "Hold"];
 export default function Page() {
+  const [step, setStep] = useState<number | null>(null);
+  const active = step !== null && step >= 0;
+  const count = active ? 4 - (step % 5) : 4;
+  const phase = active ? Math.floor(step / 5) : 0;
+  useEffect(() => {
+    if (!active) return;
+    const timer = setTimeout(
+      () => setStep((n) => (n === null || n < 0 ? n : (n + 1) % 20)),
+      count === 0 ? 500 : 1000,
+    );
+    return () => clearTimeout(timer);
+  }, [step, active, count]);
+
   return (
     <>
       <title>{"Breathing Exercise | Mindful Haven"}</title>
@@ -55,31 +68,46 @@ export default function Page() {
           <p className={"breathing-sub"}>
             {"Calm your nervous system with a simple 4-4-4-4 pattern"}
           </p>{" "}
-          <div className={"breathing-circle"} id={"breathingCircle"}>
+          <div
+            className={
+              "breathing-circle" +
+              (active ? (phase < 2 ? " inhale" : " exhale") : "")
+            }
+            id={"breathingCircle"}
+          >
             {" "}
             <div className={"breathing-text"} id={"breathingText"}>
-              {"4"}
+              {step === -1 ? "" : count}
             </div>{" "}
           </div>{" "}
           <div className={"breathing-instruction"} id={"instruction"}>
-            {'Click "Start" to begin'}
+            {active
+              ? phases[phase]
+              : step === -1
+                ? "Click 'Start' to begin again"
+                : 'Click "Start" to begin'}
           </div>{" "}
           <div>
             {" "}
-            <button className={"btn-control"} id={"startBtn"}>
+            <button
+              className={"btn-control"}
+              id="startBtn"
+              onClick={() => setStep(0)}
+              style={{ display: active ? "none" : undefined }}
+            >
               {"Start Exercise"}
             </button>{" "}
             <button
               className={"btn-control btn-secondary"}
-              id={"stopBtn"}
-              style={{ display: "none" }}
+              id="stopBtn"
+              onClick={() => setStep(-1)}
+              style={{ display: active ? "inline-block" : "none" }}
             >
               {"Stop"}
             </button>{" "}
           </div>{" "}
         </div>{" "}
       </main>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }
