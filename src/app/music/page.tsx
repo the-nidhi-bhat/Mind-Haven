@@ -1,7 +1,8 @@
 "use client";
-import { Controllers, invoke } from "../Controllers";
-const scripts = ["/controllers/auth.js", "/controllers/music.js"];
+import { useActions } from "../useActions";
+import { mount } from "../../features/music";
 export default function Page() {
+  const actions = useActions(mount, true);
   return (
     <>
       <title>{"Soothing Sounds | Mindful Haven"}</title>
@@ -100,7 +101,7 @@ export default function Page() {
             <button
               className={"action-btn"}
               onClick={() => {
-                invoke("addToPlaylist");
+                actions.current?.addToPlaylist();
               }}
             >
               <i className={"fas fa-plus"}></i>
@@ -138,8 +139,7 @@ export default function Page() {
           <div
             className={"music-item"}
             onClick={() => {
-              invoke(
-                "play",
+              actions.current?.play(
                 "jqnAaUOFOyE",
                 "Insomnia Relief",
                 "The Singing Violin",
@@ -158,8 +158,7 @@ export default function Page() {
           <div
             className={"music-item"}
             onClick={() => {
-              invoke(
-                "play",
+              actions.current?.play(
                 "pFenlzgBEns",
                 "Monsoon Malhar",
                 "Sitar Classical",
@@ -178,8 +177,7 @@ export default function Page() {
           <div
             className={"music-item"}
             onClick={() => {
-              invoke(
-                "play",
+              actions.current?.play(
                 "6o5npd-KS5s",
                 "Sitar for Health",
                 "Rishab Sharma",
@@ -198,7 +196,7 @@ export default function Page() {
           <div
             className={"music-item"}
             onClick={() => {
-              invoke("play", "jMcMLAyddzU", "Morning Raga", "Bhairavi");
+              actions.current?.play("jMcMLAyddzU", "Morning Raga", "Bhairavi");
             }}
           >
             {" "}
@@ -220,8 +218,7 @@ export default function Page() {
           <div
             className={"music-item"}
             onClick={() => {
-              invoke(
-                "play",
+              actions.current?.play(
                 "1loVfme-8hc",
                 "Evening Melody",
                 "Subrahmanya Hegde",
@@ -249,8 +246,7 @@ export default function Page() {
           <div
             className={"music-item"}
             onClick={() => {
-              invoke(
-                "play",
+              actions.current?.play(
                 "IaWMS9vmWRM",
                 "Stress Reduction",
                 "Mindful Sounds",
@@ -278,7 +274,11 @@ export default function Page() {
           <div
             className={"music-item"}
             onClick={() => {
-              invoke("play", "z0Jpoyv-T7E", "Peaceful Guitar", "Acoustic");
+              actions.current?.play(
+                "z0Jpoyv-T7E",
+                "Peaceful Guitar",
+                "Acoustic",
+              );
             }}
           >
             {" "}
@@ -302,7 +302,7 @@ export default function Page() {
           <div
             className={"music-item"}
             onClick={() => {
-              invoke("play", "1ZYbU82GVz4", "Deep Calm", "Manish Vyas");
+              actions.current?.play("1ZYbU82GVz4", "Deep Calm", "Manish Vyas");
             }}
           >
             {" "}
@@ -326,8 +326,7 @@ export default function Page() {
           <div
             className={"music-item"}
             onClick={() => {
-              invoke(
-                "play",
+              actions.current?.play(
                 "4XluDP8Ob54",
                 "Anxiety Relief",
                 "Healing Frequencies",
@@ -355,8 +354,7 @@ export default function Page() {
           <div
             className={"music-item"}
             onClick={() => {
-              invoke(
-                "play",
+              actions.current?.play(
                 "nl_7H8UYGDk",
                 "Intense Peace",
                 "Purbayan Chatterjee",
@@ -384,7 +382,7 @@ export default function Page() {
           <div
             className={"music-item"}
             onClick={() => {
-              invoke("play", "hNn2tBohjxE", "Om Chanting", "Spiritual");
+              actions.current?.play("hNn2tBohjxE", "Om Chanting", "Spiritual");
             }}
           >
             {" "}
@@ -415,8 +413,7 @@ export default function Page() {
           <div
             className={"music-item"}
             onClick={() => {
-              invoke(
-                "play",
+              actions.current?.play(
                 "yqeirBfn2j4",
                 "De-stress & Relax",
                 "Flute & Santoor",
@@ -435,7 +432,7 @@ export default function Page() {
           <div
             className={"music-item"}
             onClick={() => {
-              invoke("play", "IvjMgVS6kng", "Relaxing River", "Nature");
+              actions.current?.play("IvjMgVS6kng", "Relaxing River", "Nature");
             }}
           >
             {" "}
@@ -450,7 +447,7 @@ export default function Page() {
           <div
             className={"music-item"}
             onClick={() => {
-              invoke("play", "ujyu7tkyxtw", "Tibetan Bowls", "Rain");
+              actions.current?.play("ujyu7tkyxtw", "Tibetan Bowls", "Rain");
             }}
           >
             {" "}
@@ -465,7 +462,11 @@ export default function Page() {
           <div
             className={"music-item"}
             onClick={() => {
-              invoke("play", "91AcVUR0O8I", "Forest Birds", "Morning Ambience");
+              actions.current?.play(
+                "91AcVUR0O8I",
+                "Forest Birds",
+                "Morning Ambience",
+              );
             }}
           >
             {" "}
@@ -501,7 +502,6 @@ export default function Page() {
           {"Therapy"}
         </a>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

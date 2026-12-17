@@ -1,8 +1,9 @@
 "use client";
 import { HomeLink } from "../HomeLink";
-import { Controllers, invoke } from "../Controllers";
-const scripts = ["/controllers/auth.js", "/controllers/meditation.js"];
+import { useActions } from "../useActions";
+import { mount } from "../../features/meditation";
 export default function Page() {
+  const actions = useActions(mount, true);
   return (
     <>
       <title>{"Meditation & Mindfulness | Mindful Haven"}</title>
@@ -199,7 +200,7 @@ export default function Page() {
               className={"btn-breathing"}
               id={"startBreathing"}
               onClick={() => {
-                invoke("startBreathing");
+                actions.current?.startBreathing();
               }}
             >
               {" "}
@@ -210,7 +211,7 @@ export default function Page() {
               className={"btn-breathing secondary"}
               id={"stopBreathing"}
               onClick={() => {
-                invoke("stopBreathing");
+                actions.current?.stopBreathing();
               }}
               style={{ display: "none" }}
             >
@@ -233,7 +234,7 @@ export default function Page() {
             <button
               className={"preset-btn"}
               onClick={(event) => {
-                invoke("setTimer", 5, event);
+                actions.current?.setTimer(5, event);
               }}
             >
               {"5 min"}
@@ -241,7 +242,7 @@ export default function Page() {
             <button
               className={"preset-btn active"}
               onClick={(event) => {
-                invoke("setTimer", 10, event);
+                actions.current?.setTimer(10, event);
               }}
             >
               {"10 min"}
@@ -249,7 +250,7 @@ export default function Page() {
             <button
               className={"preset-btn"}
               onClick={(event) => {
-                invoke("setTimer", 15, event);
+                actions.current?.setTimer(15, event);
               }}
             >
               {"15 min"}
@@ -257,7 +258,7 @@ export default function Page() {
             <button
               className={"preset-btn"}
               onClick={(event) => {
-                invoke("setTimer", 20, event);
+                actions.current?.setTimer(20, event);
               }}
             >
               {"20 min"}
@@ -265,7 +266,7 @@ export default function Page() {
             <button
               className={"preset-btn"}
               onClick={(event) => {
-                invoke("setTimer", 30, event);
+                actions.current?.setTimer(30, event);
               }}
             >
               {"30 min"}
@@ -280,7 +281,7 @@ export default function Page() {
               className={"btn-breathing"}
               id={"startTimer"}
               onClick={() => {
-                invoke("startTimer");
+                actions.current?.startTimer();
               }}
             >
               {" "}
@@ -291,7 +292,7 @@ export default function Page() {
               className={"btn-breathing secondary"}
               id={"pauseTimer"}
               onClick={() => {
-                invoke("pauseTimer");
+                actions.current?.pauseTimer();
               }}
               style={{ display: "none" }}
             >
@@ -302,7 +303,7 @@ export default function Page() {
             <button
               className={"btn-breathing secondary"}
               onClick={() => {
-                invoke("resetTimer");
+                actions.current?.resetTimer();
               }}
             >
               {" "}
@@ -326,7 +327,7 @@ export default function Page() {
             <button
               className={"new-quote-btn"}
               onClick={() => {
-                invoke("generateQuote");
+                actions.current?.generateQuote();
               }}
             >
               <i className={"fas fa-sync-alt"}></i>
@@ -372,7 +373,6 @@ export default function Page() {
           {"Journal"}
         </a>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

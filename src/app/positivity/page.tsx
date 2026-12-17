@@ -1,7 +1,8 @@
 "use client";
-import { Controllers, invoke } from "../Controllers";
-const scripts = ["/controllers/auth.js", "/controllers/positivity.js"];
+import { useActions } from "../useActions";
+import { mount } from "../../features/positivity";
 export default function Page() {
+  const actions = useActions(mount, true);
   return (
     <>
       <title>{"Positivity Hub | Mindful Haven"}</title>
@@ -86,7 +87,9 @@ export default function Page() {
           <div
             className={"positivity-item"}
             onClick={() => {
-              invoke("speakAffirmation", "I am capable of achieving my goals");
+              actions.current?.speakAffirmation(
+                "I am capable of achieving my goals",
+              );
             }}
           >
             {" "}
@@ -111,7 +114,9 @@ export default function Page() {
           <div
             className={"positivity-item"}
             onClick={() => {
-              invoke("speakAffirmation", "I am worthy of love and respect");
+              actions.current?.speakAffirmation(
+                "I am worthy of love and respect",
+              );
             }}
           >
             {" "}
@@ -136,7 +141,9 @@ export default function Page() {
           <div
             className={"positivity-item"}
             onClick={() => {
-              invoke("speakAffirmation", "I choose happiness and peace today");
+              actions.current?.speakAffirmation(
+                "I choose happiness and peace today",
+              );
             }}
           >
             {" "}
@@ -161,8 +168,7 @@ export default function Page() {
           <div
             className={"positivity-item"}
             onClick={() => {
-              invoke(
-                "speakAffirmation",
+              actions.current?.speakAffirmation(
                 "I am grateful for this beautiful day",
               );
             }}
@@ -189,7 +195,7 @@ export default function Page() {
           <div
             className={"positivity-item"}
             onClick={() => {
-              invoke("speakAffirmation", "I am strong and resilient");
+              actions.current?.speakAffirmation("I am strong and resilient");
             }}
           >
             {" "}
@@ -213,7 +219,9 @@ export default function Page() {
           <div
             className={"positivity-item"}
             onClick={() => {
-              invoke("speakAffirmation", "I trust the journey of my life");
+              actions.current?.speakAffirmation(
+                "I trust the journey of my life",
+              );
             }}
           >
             {" "}
@@ -316,7 +324,7 @@ export default function Page() {
           <div
             className={"positivity-item"}
             onClick={() => {
-              invoke("showQuote", 0);
+              actions.current?.showQuote(0);
             }}
           >
             {" "}
@@ -341,7 +349,7 @@ export default function Page() {
           <div
             className={"positivity-item"}
             onClick={() => {
-              invoke("showQuote", 1);
+              actions.current?.showQuote(1);
             }}
           >
             {" "}
@@ -365,7 +373,7 @@ export default function Page() {
           <div
             className={"positivity-item"}
             onClick={() => {
-              invoke("showQuote", 2);
+              actions.current?.showQuote(2);
             }}
           >
             {" "}
@@ -389,7 +397,7 @@ export default function Page() {
           <div
             className={"positivity-item"}
             onClick={() => {
-              invoke("showQuote", 3);
+              actions.current?.showQuote(3);
             }}
           >
             {" "}
@@ -426,7 +434,6 @@ export default function Page() {
           {"Games"}
         </a>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

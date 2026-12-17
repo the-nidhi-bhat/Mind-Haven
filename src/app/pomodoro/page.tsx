@@ -1,11 +1,8 @@
 "use client";
-import { Controllers, invoke } from "../Controllers";
-const scripts = [
-  "https://cdn.jsdelivr.net/npm/chart.js",
-  "https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js",
-  "/controllers/pomodoro.js",
-];
+import { useActions } from "../useActions";
+import { mount } from "../../features/pomodoro";
 export default function Page() {
+  const actions = useActions(mount, false);
   return (
     <>
       <title>{"Focus Timer - Pomodoro"}</title>
@@ -38,14 +35,14 @@ export default function Page() {
           <i
             className={"fas fa-check-square icon-btn"}
             onClick={() => {
-              invoke("openTodo");
+              actions.current?.openTodo();
             }}
             title={"Tasks"}
           ></i>{" "}
           <i
             className={"fas fa-chart-bar icon-btn"}
             onClick={() => {
-              invoke("openReport");
+              actions.current?.openReport();
             }}
             title={"Stats"}
           ></i>{" "}
@@ -55,7 +52,7 @@ export default function Page() {
           <button
             className={"tab-btn active"}
             onClick={() => {
-              invoke("switchMode", "pomo");
+              actions.current?.switchMode("pomo");
             }}
             id={"btn-pomo"}
           >
@@ -64,7 +61,7 @@ export default function Page() {
           <button
             className={"tab-btn"}
             onClick={() => {
-              invoke("switchMode", "short");
+              actions.current?.switchMode("short");
             }}
             id={"btn-short"}
           >
@@ -73,7 +70,7 @@ export default function Page() {
           <button
             className={"tab-btn"}
             onClick={() => {
-              invoke("switchMode", "long");
+              actions.current?.switchMode("long");
             }}
             id={"btn-long"}
           >
@@ -105,7 +102,7 @@ export default function Page() {
           <button
             className={"jp-btn btn-kaizen"}
             onClick={() => {
-              invoke("activateKaizen");
+              actions.current?.activateKaizen();
             }}
           >
             {" "}
@@ -120,7 +117,7 @@ export default function Page() {
           <button
             className={"jp-btn btn-shinrin"}
             onClick={() => {
-              invoke("activateShinrin");
+              actions.current?.activateShinrin();
             }}
           >
             {" "}
@@ -137,7 +134,7 @@ export default function Page() {
           className={"btn-main"}
           id={"mainBtn"}
           onClick={() => {
-            invoke("toggleTimer");
+            actions.current?.toggleTimer();
           }}
         >
           {"Start Session"}
@@ -151,7 +148,7 @@ export default function Page() {
               className={"dropdown-style"}
               id={"trackSelect"}
               onChange={() => {
-                invoke("changeTrack");
+                actions.current?.changeTrack();
               }}
             >
               {" "}
@@ -163,7 +160,7 @@ export default function Page() {
               className={"fas fa-play"}
               id={"playIcon"}
               onClick={() => {
-                invoke("toggleMusic");
+                actions.current?.toggleMusic();
               }}
               style={{ cursor: "pointer", marginLeft: "auto" }}
             ></i>{" "}
@@ -175,7 +172,7 @@ export default function Page() {
               <button
                 className={"nature-btn"}
                 onClick={(event) => {
-                  invoke("toggleNature", "rain", event.currentTarget);
+                  actions.current?.toggleNature("rain", event.currentTarget);
                 }}
               >
                 <i className={"fas fa-cloud-rain"}></i>
@@ -191,7 +188,10 @@ export default function Page() {
                   defaultValue={"0.5"}
                   {...{ orient: "vertical" }}
                   onInput={(event) => {
-                    invoke("setVolume", "rain", event.currentTarget.value);
+                    actions.current?.setVolume(
+                      "rain",
+                      event.currentTarget.value,
+                    );
                   }}
                 />{" "}
               </div>{" "}
@@ -201,7 +201,7 @@ export default function Page() {
               <button
                 className={"nature-btn"}
                 onClick={(event) => {
-                  invoke("toggleNature", "forest", event.currentTarget);
+                  actions.current?.toggleNature("forest", event.currentTarget);
                 }}
               >
                 <i className={"fas fa-tree"}></i>
@@ -217,7 +217,10 @@ export default function Page() {
                   defaultValue={"0.5"}
                   {...{ orient: "vertical" }}
                   onInput={(event) => {
-                    invoke("setVolume", "forest", event.currentTarget.value);
+                    actions.current?.setVolume(
+                      "forest",
+                      event.currentTarget.value,
+                    );
                   }}
                 />{" "}
               </div>{" "}
@@ -227,7 +230,7 @@ export default function Page() {
               <button
                 className={"nature-btn"}
                 onClick={(event) => {
-                  invoke("toggleNature", "fire", event.currentTarget);
+                  actions.current?.toggleNature("fire", event.currentTarget);
                 }}
               >
                 <i className={"fas fa-fire"}></i>
@@ -243,7 +246,10 @@ export default function Page() {
                   defaultValue={"0.5"}
                   {...{ orient: "vertical" }}
                   onInput={(event) => {
-                    invoke("setVolume", "fire", event.currentTarget.value);
+                    actions.current?.setVolume(
+                      "fire",
+                      event.currentTarget.value,
+                    );
                   }}
                 />{" "}
               </div>{" "}
@@ -256,8 +262,7 @@ export default function Page() {
         <div
           className={"bg-dot"}
           onClick={() => {
-            invoke(
-              "changeBg",
+            actions.current?.changeBg(
               "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?q=80&w=2070&auto=format&fit=crop",
             );
           }}
@@ -271,8 +276,7 @@ export default function Page() {
         <div
           className={"bg-dot"}
           onClick={() => {
-            invoke(
-              "changeBg",
+            actions.current?.changeBg(
               "https://images.unsplash.com/photo-1519710164239-da123dc03ef4?q=80&w=2070&auto=format&fit=crop",
             );
           }}
@@ -286,8 +290,7 @@ export default function Page() {
         <div
           className={"bg-dot"}
           onClick={() => {
-            invoke(
-              "changeBg",
+            actions.current?.changeBg(
               "https://images.unsplash.com/photo-1511497584788-876760111969?q=80&w=2070&auto=format&fit=crop",
             );
           }}
@@ -301,8 +304,7 @@ export default function Page() {
         <div
           className={"bg-dot"}
           onClick={() => {
-            invoke(
-              "changeBg",
+            actions.current?.changeBg(
               "https://images.unsplash.com/photo-1493314894560-5c412a56c17c?q=80&w=2070&auto=format&fit=crop",
             );
           }}
@@ -325,7 +327,7 @@ export default function Page() {
               <div
                 className={"report-tab active"}
                 onClick={(event) => {
-                  invoke("switchView", "summary", event.currentTarget);
+                  actions.current?.switchView("summary", event.currentTarget);
                 }}
               >
                 {"Summary"}
@@ -333,7 +335,7 @@ export default function Page() {
               <div
                 className={"report-tab"}
                 onClick={(event) => {
-                  invoke("switchView", "detail", event.currentTarget);
+                  actions.current?.switchView("detail", event.currentTarget);
                 }}
               >
                 {"Log"}
@@ -342,7 +344,7 @@ export default function Page() {
             <i
               className={"fas fa-times close-modal"}
               onClick={() => {
-                invoke("closeModals");
+                actions.current?.closeModals();
               }}
             ></i>{" "}
           </div>{" "}
@@ -404,7 +406,7 @@ export default function Page() {
             <i
               className={"fas fa-times close-modal"}
               onClick={() => {
-                invoke("closeModals");
+                actions.current?.closeModals();
               }}
             ></i>{" "}
           </div>{" "}
@@ -418,13 +420,13 @@ export default function Page() {
                 id={"newTodoInput"}
                 placeholder={"Add a new task..."}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter") invoke("addTodo");
+                  if (event.key === "Enter") actions.current?.addTodo();
                 }}
               />{" "}
               <button
                 className={"todo-add-btn"}
                 onClick={() => {
-                  invoke("addTodo");
+                  actions.current?.addTodo();
                 }}
               >
                 {"Add"}
@@ -467,7 +469,6 @@ export default function Page() {
         id={"alarm-sound"}
         src={"https://actions.google.com/sounds/v1/alarms/beep_short.ogg"}
       ></audio>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

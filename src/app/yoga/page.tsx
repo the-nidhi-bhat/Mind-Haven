@@ -1,7 +1,8 @@
 "use client";
-import { Controllers, invoke } from "../Controllers";
-const scripts = ["/controllers/auth.js", "/controllers/yoga.js"];
+import { useActions } from "../useActions";
+import { mount } from "../../features/yoga";
 export default function Page() {
+  const actions = useActions(mount, true);
   return (
     <>
       <title>{"Yoga & Flow | Mindful Haven"}</title>
@@ -110,7 +111,7 @@ export default function Page() {
               <button
                 className={"ctrl-btn"}
                 onClick={() => {
-                  invoke("startTimer", 3);
+                  actions.current?.startTimer(3);
                 }}
               >
                 {"3m"}
@@ -118,7 +119,7 @@ export default function Page() {
               <button
                 className={"ctrl-btn"}
                 onClick={() => {
-                  invoke("startTimer", 7);
+                  actions.current?.startTimer(7);
                 }}
               >
                 {"7m"}
@@ -126,7 +127,7 @@ export default function Page() {
               <button
                 className={"ctrl-btn"}
                 onClick={() => {
-                  invoke("startTimer", 15);
+                  actions.current?.startTimer(15);
                 }}
               >
                 {"15m"}
@@ -134,7 +135,7 @@ export default function Page() {
               <button
                 className={"ctrl-btn"}
                 onClick={() => {
-                  invoke("stopTimer");
+                  actions.current?.stopTimer();
                 }}
               >
                 {"Stop"}
@@ -157,7 +158,7 @@ export default function Page() {
                 className={"ctrl-btn"}
                 id={"breathBtn"}
                 onClick={() => {
-                  invoke("toggleBreath");
+                  actions.current?.toggleBreath();
                 }}
               >
                 {"Begin"}
@@ -165,7 +166,7 @@ export default function Page() {
               <button
                 className={"ctrl-btn"}
                 onClick={() => {
-                  invoke("resetBreath");
+                  actions.current?.resetBreath();
                 }}
               >
                 {"Reset"}
@@ -191,7 +192,7 @@ export default function Page() {
               <button
                 className={"demo-btn"}
                 onClick={() => {
-                  invoke("toggleVideo", "vid-dog");
+                  actions.current?.toggleVideo("vid-dog");
                 }}
               >
                 <i className={"fas fa-play"}></i>
@@ -250,7 +251,7 @@ export default function Page() {
               <button
                 className={"demo-btn"}
                 onClick={() => {
-                  invoke("toggleVideo", "vid-warrior");
+                  actions.current?.toggleVideo("vid-warrior");
                 }}
               >
                 <i className={"fas fa-play"}></i>
@@ -309,7 +310,7 @@ export default function Page() {
               <button
                 className={"demo-btn"}
                 onClick={() => {
-                  invoke("toggleVideo", "vid-tree");
+                  actions.current?.toggleVideo("vid-tree");
                 }}
               >
                 <i className={"fas fa-play"}></i>
@@ -368,7 +369,7 @@ export default function Page() {
               <button
                 className={"demo-btn"}
                 onClick={() => {
-                  invoke("toggleVideo", "vid-cobra");
+                  actions.current?.toggleVideo("vid-cobra");
                 }}
               >
                 <i className={"fas fa-play"}></i>
@@ -427,7 +428,7 @@ export default function Page() {
               <button
                 className={"demo-btn"}
                 onClick={() => {
-                  invoke("toggleVideo", "vid-child");
+                  actions.current?.toggleVideo("vid-child");
                 }}
               >
                 <i className={"fas fa-play"}></i>
@@ -487,7 +488,7 @@ export default function Page() {
               <button
                 className={"demo-btn"}
                 onClick={() => {
-                  invoke("toggleVideo", "vid-bridge");
+                  actions.current?.toggleVideo("vid-bridge");
                 }}
               >
                 <i className={"fas fa-play"}></i>
@@ -549,7 +550,7 @@ export default function Page() {
               <button
                 className={"demo-btn"}
                 onClick={() => {
-                  invoke("toggleVideo", "vid-fold");
+                  actions.current?.toggleVideo("vid-fold");
                 }}
               >
                 <i className={"fas fa-play"}></i>
@@ -632,7 +633,6 @@ export default function Page() {
           {"Counselors"}
         </a>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
-import { Controllers, invoke } from "../Controllers";
-const scripts = ["/controllers/auth.js", "/controllers/chatlogic_v2.js"];
+import { useActions } from "../useActions";
+import { mount } from "../../features/chatbot";
 export default function Page() {
+  const actions = useActions(mount, true);
   return (
     <>
       <title>{"AI Wellness Chatbot"}</title>
@@ -47,7 +48,7 @@ export default function Page() {
             id={"mic-btn"}
             className={"icon-btn"}
             onClick={() => {
-              invoke("startListening");
+              actions.current?.startListening();
             }}
             title={"Speak to Bot"}
           >
@@ -58,14 +59,14 @@ export default function Page() {
             id={"user-input"}
             placeholder={"Type your feelings here..."}
             onKeyDown={(event) => {
-              if (event.key === "Enter") invoke("handleSendMessage");
+              if (event.key === "Enter") actions.current?.handleSendMessage();
             }}
           />{" "}
           <button
             id={"send-btn"}
             className={"icon-btn"}
             onClick={() => {
-              invoke("handleSendMessage");
+              actions.current?.handleSendMessage();
             }}
           >
             {"\n                🚀\n            "}
@@ -81,7 +82,7 @@ export default function Page() {
               <button
                 className={"close-btn"}
                 onClick={() => {
-                  invoke("closePopup");
+                  actions.current?.closePopup();
                 }}
               >
                 {"×"}
@@ -127,7 +128,6 @@ export default function Page() {
           </div>{" "}
         </div>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }
