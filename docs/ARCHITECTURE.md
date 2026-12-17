@@ -1,6 +1,6 @@
 # Architecture
 
-React renders TSX pages. The landing page, theme control and box breathing exercise use React state or external store subscriptions. Other routes use typed feature modules with direct imports. A route mounts its interaction module once after rendering and calls its returned actions from React event handlers. Browser-only modules still manipulate elements, timers, canvas and audio directly. Most navigation uses a fresh document to isolate page listeners. Refactor those listeners with explicit teardown before enabling persistent client-side navigation everywhere.
+React renders TSX pages. The landing page, dashboard calendar, theme control and box breathing exercise use React state or external store subscriptions. Other routes use typed feature modules with direct imports. A route mounts its interaction module once after rendering and calls its returned actions from React event handlers. Browser-only modules still manipulate elements, timers, canvas and audio directly. Most navigation uses a fresh document to isolate page listeners. Refactor those listeners with explicit teardown before enabling persistent client-side navigation everywhere.
 
 ## Message decisions
 
@@ -8,18 +8,19 @@ React renders TSX pages. The landing page, theme control and box breathing exerc
 flowchart TD
  Input --> Urgent{Urgent wording?}
  Urgent -->|Yes| Safety[Local safety response]
- Urgent -->|No| Active{Exercise or consent pending?}
- Active -->|Yes| Dictionary
+ Urgent -->|No| Active{Active exercise?}
+ Active -->|Yes| Local
  Active -->|No| Command{Planner or command?}
  Command -->|Yes| Local[Run local action]
- Command -->|No| Eligible{Approved local question and consent?}
- Eligible -->|No| Dictionary
+ Command -->|No| Eligible{Eligible session and consent?}
+ Eligible -->|No| Status
  Eligible -->|Yes| API{Validated and enabled?}
- API -->|No| Dictionary
+ API -->|No| Status
  API -->|Yes| Gemini
- Gemini -->|Failure| Dictionary
+ Gemini -->|Failure| Status
  Gemini -->|Valid text| Display
- Dictionary --> Display
+ Status --> Display
+ Local --> Display
 ```
 
 ## Demo authentication
@@ -38,7 +39,7 @@ flowchart TD
  Journey --> Logout --> Login
 ```
 
-Neither branch establishes trusted server identity. GitHub and reset are simulations. The Google popup requires NEXT_PUBLIC_FIREBASE_API_KEY, NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN and NEXT_PUBLIC_FIREBASE_PROJECT_ID from the original web application. Do not provide service account keys. Enable the Google provider and verify the exact deployed hostname in Firebase Authentication settings before testing with a dedicated account. No Firebase project was present in the baseline.
+Neither branch establishes trusted server identity. GitHub and reset are simulations. The Google popup uses the modular Firebase SDK and requires NEXT_PUBLIC_FIREBASE_API_KEY, NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN and NEXT_PUBLIC_FIREBASE_PROJECT_ID from the original web application. Do not provide service account keys. Enable the Google provider and verify the exact deployed hostname in Firebase Authentication settings before testing with a dedicated account. No Firebase project was present in the baseline.
 
 ## Browser records
 

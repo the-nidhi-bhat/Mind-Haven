@@ -1,3 +1,4 @@
+import { createToneSource } from "../lib/audio";
 import { element } from "../lib/session";
 import { currentRecords } from "../lib/session";
 export function mount() {
@@ -24,13 +25,14 @@ export function mount() {
   });
 
   // Audio Context
-  let actx: AudioContext;
+  const audio = createToneSource();
   const soundEnabled = true;
 
   function tone(frequency = 220, duration = 200) {
     if (!soundEnabled) return;
 
-    if (!actx) actx = new AudioContext();
+    const actx = audio();
+    if (!actx) return;
     const oscillator = actx.createOscillator();
     oscillator.frequency.value = frequency;
 

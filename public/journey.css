@@ -134,11 +134,6 @@ html[data-theme="dark"] .nav-links a {
 
 
 
-.nav-right {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
 
 .theme-toggle {
     border: none;
@@ -382,36 +377,6 @@ html[data-theme="dark"] .hero-right-header {
     letter-spacing: 0.08em;
     font-weight: 600;
     font-size: 0.7rem;
-}
-
-.mini-cal-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 2px;
-    font-size: 0.65rem;
-    text-align: center;
-}
-
-.mini-cal-cell {
-    padding: 3px 0;
-    border-radius: 6px;
-    color: #6b7280;
-}
-
-html[data-theme="dark"] .mini-cal-cell {
-    color: #9ca3af;
-}
-
-.mini-cal-cell.day {
-    font-weight: 600;
-    text-transform: uppercase;
-}
-
-.mini-cal-cell.date.today {
-    background: var(--accent);
-    color: #fff;
-    font-weight: 700;
-    box-shadow: 0 0 18px rgba(79, 70, 229, 0.85);
 }
 
 /* MAIN FEATURES – glass cards */

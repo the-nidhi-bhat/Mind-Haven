@@ -18,6 +18,7 @@ test("protected route and guest session", async ({ page }) => {
   );
   await page.locator("#guestBtn").click();
   await expect(page).toHaveURL(/journey$/);
+  await expect(page.locator("#miniCalendar")).not.toBeEmpty();
   await page.reload();
   expect(await page.evaluate(() => sessionStorage.mh_user)).toBe("guest_user");
 });
@@ -49,7 +50,7 @@ test("local chat handles markup as text", async ({ page }) => {
   await expect(page.locator(".user-msg")).toContainText("<b>hello</b>");
   await expect(page.locator(".bot-msg")).toHaveCount(4);
 });
-test("dashboard home link resets page scripts", async ({ page }) => {
+test("dashboard home link preserves theme interaction", async ({ page }) => {
   await page.addInitScript(() => {
     sessionStorage.mh_user = "guest_user";
   });

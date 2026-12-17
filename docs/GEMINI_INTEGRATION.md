@@ -1,15 +1,15 @@
-# Restricted Gemini demonstration
+# Gemini processing boundaries
 
-| Variable | Default | Purpose |
-|---|---|---|
-| GEMINI_ENABLED | false | Server switch |
-| GEMINI_API_KEY | empty | Server-only credential |
-| GEMINI_MODEL | empty | Operator-verified stable Flash model |
+The text companion checks urgent wording before all other actions. Local commands such as “show tasks”, “breathing”, “stories”, “games” and “journaling” never need Gemini. Ordinary conversation has exactly one generator, the Google Gen AI SDK in the Node route. No dictionary answers are used. An unconfigured, offline, denied or failed request produces an availability notice. Resend manually to retry.
 
-Leave all three at their defaults on Vercel. The server refuses generation there. The original app is publicly accessible and cannot establish an adult-only audience. Review [terms](https://ai.google.dev/gemini-api/terms), [regions](https://ai.google.dev/gemini-api/docs/available-regions) and [pricing](https://ai.google.dev/gemini-api/docs/pricing) before any isolated adult demo. Confirm free access for the intended account. No live model has been validated.
+## Eligibility
 
-For a supervised eligible local demo only, bind the server to loopback and use ignored .env.local. Never send private or identifiable content. Unpaid prompts may be reviewed. The client asks per approved question. Only exact questions in src/lib/safety.ts can reach generation. No history, planner or account fields are forwarded.
+[Google terms](https://ai.google.dev/gemini-api/terms) restrict age, geography, purposes and sensitive data. The public wellness demo has no general Gemini access. Never offer the API to minors, a consumer audience, a service likely to be accessed by minors, or for clinical use. Only conduct a closed professional developer evaluation with fictional text. Do not enable if the deployment or audience is ineligible. A guest login or consent alone cannot unlock hosted generation.
 
-POST /api/chat expects same-origin JSON with a trimmed message of 1–500 characters, optional adultDemoConsent boolean and optional history of up to four user or assistant entries of 1–300 characters each. The route validates and discards history. The byte cap is 4096. Errors include 400, 403, 413, 415 and 429. A 200 response carries success, reply and source. Only source gemini indicates generation. The browser uses its own local engine otherwise.
+The hosted test requires a private operator credential, Vercel production and an India country header. India is a conservative deployment choice. IP geography cannot establish eligibility or identity. Confirm actual location and audience separately. Local testing requires an isolated loopback server. [Available regions](https://ai.google.dev/gemini-api/docs/available-regions)
 
-Generation has an eight-second timeout, one attempt and a 384-token cap. A process allows six eligible attempts per minute and suppresses identical prompts for ten seconds. Restarts and parallel instances defeat shared accounting. Host headers and browser flags cannot authenticate a person. Never expose the local demo through a tunnel. Local urgent matching is incomplete and cannot assess risk.
+## Privacy and failure modes
+
+Each generation requires confirmation. The provider can process the current message and up to two recent successful exchanges, clipped to 180 characters per turn. Free-tier input and output may be reviewed by humans and used by Google to improve products. No journal, mood record, planner, password or saved chat is read into the request. Context lives in page memory and clears on departure, declined consent or an urgent message. Pattern checks catch some personal information and urgent language. They cannot guarantee redaction, safety or crisis detection in any language.
+
+The server limits generation to six calls per minute per warm instance, suppresses matching prompts for ten seconds, allows one attempt, times out after eight seconds and caps output at 384 tokens. Cold starts and multiple instances reset or split these limits. Use an unbilled project with provider quotas. Failed or incomplete output is discarded. Neither API errors nor credentials are displayed.

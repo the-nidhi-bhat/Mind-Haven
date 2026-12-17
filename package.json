@@ -8,16 +8,18 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint src tests",
     "test": "npm run check:source && vitest run tests/unit",
     "test:e2e": "playwright test",
     "format": "prettier --write src tests",
     "format:check": "prettier --check src tests",
     "check:source": "node scripts/check-source.ts",
-    "audit:migration": "npm run check:source"
+    "audit:migration": "node scripts/audit-migration.ts"
   },
   "dependencies": {
+    "@firebase/app": "^0.16.8",
+    "@firebase/auth": "^1.13.13",
     "@google/genai": "^3.11.1",
     "canvas-confetti": "^1.9.4",
     "chart.js": "^4.6.3",
@@ -31,7 +33,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
-    "@testing-library/react": "^16.3.3",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
@@ -39,10 +41,11 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
     "jsdom": "^29.1.1",
-    "parse5": "^8.1.1",
     "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "type": "module"
 }

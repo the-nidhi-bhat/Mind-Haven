@@ -98,6 +98,7 @@ test("journal text survives reload and renders as plain text", async ({
 });
 test("switching focus modes sets the correct duration", async ({ page }) => {
   await page.goto("/pomodoro");
+  await expect(page).toHaveTitle("Focus Timer");
   await page.locator("#btn-short").click();
   await expect(page.locator("#timer")).toHaveText("05:00");
   await page.locator("#btn-long").click();
@@ -105,8 +106,7 @@ test("switching focus modes sets the correct duration", async ({ page }) => {
 });
 test("login from a stored account reaches the dashboard", async ({ page }) => {
   await page.goto("/sign-in");
-  await page.evaluate(() => sessionStorage.removeItem("mh_user"));
-  await page.goto("/sign-in");
+
   await expect(page.locator("html")).toHaveAttribute(
     "data-theme",
     /light|dark/,
@@ -117,13 +117,267 @@ test("login from a stored account reaches the dashboard", async ({ page }) => {
   await page.locator("#password").fill(password);
   await page.locator("#submitBtn").click();
   await expect(page).toHaveURL(/journey$/);
-  await page.evaluate(() => {
-    localStorage.removeItem("mh_user");
-    sessionStorage.removeItem("mh_user");
-  });
-  await page.goto("/sign-in");
+  await expect(page.locator("#miniCalendar")).not.toBeEmpty();
+  await page.locator('[aria-label="Sign Out"]').click();
+  await expect(page).toHaveURL(/sign-in$/);
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-theme",
+    /light|dark/,
+  );
   await page.locator("#email").fill("college@example.invalid");
   await page.locator("#password").fill(password);
   await page.locator("#submitBtn").click();
   await expect(page).toHaveURL(/journey$/);
+});
+test("dashboard calendar and navigation retain their layout", async ({
+  page,
+}) => {
+  await page.goto("/journey");
+  await expect(page.locator("#miniCalendar")).toHaveCSS("display", "grid");
+  await expect(page.locator("#miniCalendar > div")).toHaveCount(
+    await page.evaluate(() => {
+      const now = new Date();
+      return (
+        7 +
+        new Date(now.getFullYear(), now.getMonth(), 1).getDay() +
+        new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
+      );
+    }),
+  );
+  await expect(page.locator(".nav-right")).toHaveCSS("gap", "10px");
+  await page.locator("#themeToggle").click();
+  await expect(page.locator("#themeLabel")).toHaveText("Light");
+  await page.goto("/games");
+  await expect(page.locator(".nav-right")).toHaveCSS("gap", "16px");
+  await expect(page.locator(".nav-right")).toHaveCSS("display", "flex");
+});
+test("mood note persists and is escaped", async ({ page }) => {
+  await page.goto("/mood-tracker");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.locator("#moodScale [data-mood]").first().click();
+  await page.locator("#moodNote").fill("<b>fictional study break</b>");
+  await page.locator("#saveMood").click();
+  await expect(page.locator("#moodHistory")).toContainText(
+    "<b>fictional study break</b>",
+  );
+  await page.reload();
+  await expect(page.locator("#moodHistory")).toContainText(
+    "<b>fictional study break</b>",
+  );
+});
+test("meditation audio controls handle playback and pause", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    HTMLMediaElement.prototype.play = async function () {
+      this.dataset.playing = "yes";
+    };
+    HTMLMediaElement.prototype.pause = function () {
+      this.dataset.playing = "no";
+    };
+  });
+  await page.goto("/meditation");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.locator("#musicToggle").click();
+  await expect(page.locator("#bgMusic")).toHaveAttribute("data-playing", "yes");
+  await page.locator("#musicToggle").click();
+  await expect(page.locator("#bgMusic")).toHaveAttribute("data-playing", "no");
+});
+test("text-only chat keeps local commands", async ({ page }) => {
+  await page.goto("/chatbot");
+  await expect(page.locator(".bot-msg")).toHaveCount(3);
+  await expect(page.locator("#mic-btn")).toHaveCount(0);
+  await page.locator("#user-input").fill("show tasks");
+  await page.locator("#send-btn").click();
+  await expect(page.locator(".bot-msg").last()).toContainText("Task Manager");
+});
+
+test.describe("individual tool controls", () => {
+  test("maze keyboard movement redraws the player", async ({ page }) => {
+    await page.goto("/maze-runner");
+    await expect(page.locator("body")).toHaveAttribute("data-theme", "light");
+    const tile = () =>
+      page
+        .locator("#canvas")
+        .evaluate((canvas) =>
+          Array.from(
+            (canvas as HTMLCanvasElement)
+              .getContext("2d")!
+              .getImageData(45, 45, 1, 1).data,
+          ),
+        );
+    const initial = await tile();
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(tile).not.toEqual(initial);
+  });
+  test("game controls and drawing tools", async ({ page }) => {
+    test.setTimeout(120000);
+    for (const [route, selector] of [
+      ["focus-dot", "#btn-fast"],
+      ["mandala-art", ".symmetry-btn:first-of-type"],
+      ["sand-draw", '[data-type="water"]'],
+      ["tap-breathe", "#btn-4-7-8"],
+      ["wave-painter", "#btn-energy"],
+      ["zen-garden", "#btn-erase"],
+    ]) {
+      await page.goto("/" + route);
+      if (route === "focus-dot")
+        await expect(page.locator("#gameArea .ball").first()).toBeAttached();
+      else if (route === "mandala-art" || route === "sand-draw")
+        await expect(page.locator("#canvas")).toHaveAttribute(
+          "width",
+          String(page.viewportSize()!.width),
+        );
+      else if (route === "zen-garden")
+        await expect
+          .poll(() =>
+            page
+              .locator("#canvas")
+              .evaluate(
+                (el) =>
+                  (el as HTMLCanvasElement)
+                    .getContext("2d")!
+                    .getImageData(1, 1, 1, 1).data[3],
+              ),
+          )
+          .toBeGreaterThan(0);
+      else
+        await expect(page.locator("html")).toHaveAttribute(
+          "data-theme",
+          /light|dark/,
+        );
+      const control = page.locator(selector).first();
+      await control.click();
+      await expect(control, route).toHaveClass(/active/);
+    }
+    await page.goto("/memory-flip");
+    await page.locator("#gameGrid .card").first().click();
+    await expect(page.locator("#gameGrid .flip")).toHaveCount(1);
+    await page.goto("/word-unwind");
+    await expect(page.locator("#scrambleWord")).not.toBeEmpty();
+    await page.locator(".hint-btn").click();
+    await expect(page.locator("#hintText")).not.toBeEmpty();
+  });
+  test("bubble, sequence and arithmetic games keep working without audio", async ({
+    page,
+  }) => {
+    await page.addInitScript(() =>
+      Object.defineProperty(window, "AudioContext", { value: undefined }),
+    );
+    await page.goto("/bubble-pop");
+    await page
+      .locator("#gameArea .bubble")
+      .first()
+      .dispatchEvent("pointerdown");
+    await expect(page.locator("#score")).toHaveText("1");
+    await page.goto("/echo-sequences");
+    await page.locator("#startBtn").click();
+    await expect(page.locator("#startBtn")).toBeHidden();
+    await page.goto("/math-harmony");
+    await expect(page.locator("#options button")).toHaveCount(4);
+    const [a, op, b] = (await page.locator("#problem").innerText()).split(" ");
+    const answer =
+      op === "+"
+        ? Number(a) + Number(b)
+        : op === "-"
+          ? Number(a) - Number(b)
+          : Number(a) * Number(b);
+    await page
+      .getByRole("button", { name: String(answer), exact: true })
+      .click();
+    await expect(page.locator("#score")).toHaveText("10");
+  });
+  test("healing plan, kindness and moments respond to a guest", async ({
+    page,
+  }) => {
+    await page.goto("/healing-journey");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    const week = page.locator("#weekContent");
+    const initial = await week.getAttribute("class");
+    await page.locator("#weekToggle").click();
+    await expect(week).not.toHaveAttribute("class", initial ?? "");
+    await page.goto("/kindness");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.locator(".complete-btn").click();
+    await expect(page.locator("#totalCount")).toHaveText("1");
+    await page.goto("/moments");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.locator("#momentInput").fill("A fictional garden");
+    await page.locator(".add-btn").click();
+    await expect(page.locator("#momentsList")).toContainText(
+      "A fictional garden",
+    );
+  });
+  test("music selection, yoga and settings", async ({ page }) => {
+    await page.goto("/music");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.getByText("Insomnia Relief", { exact: true }).first().click();
+    await expect(page.locator("#track-title")).toHaveText("Insomnia Relief");
+    await page.goto("/yoga");
+    await expect(page.locator("body")).toHaveAttribute("data-theme", "light");
+    await page.locator("#breathBtn").click();
+    await expect(page.locator("#breathBtn")).toHaveText("Stop");
+    await page.goto("/settings");
+    await expect(page.locator("#userEmail")).toHaveText("guest_user");
+  });
+  test("support links, login redirect and theme controls", async ({ page }) => {
+    await page.goto("/login");
+    await expect(page).toHaveURL(/journey$/);
+    await page.goto("/crisis");
+    await expect(page.locator('a[href^="tel:"]').first()).toHaveAttribute(
+      "href",
+      /^tel:\d+/,
+    );
+    for (const path of ["counselors", "positivity", "games"]) {
+      await page.goto("/" + path);
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-theme",
+        /light|dark/,
+      );
+      const initial = await page.locator("html").getAttribute("data-theme");
+      await page.locator("#themeToggle").click();
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-theme",
+        initial === "dark" ? "light" : "dark",
+      );
+    }
+  });
+});
+
+test("chat requests consent, retries and carries only successful turns", async ({
+  page,
+}) => {
+  let posts = 0;
+  const contexts: unknown[] = [];
+  await page.route("**/api/chat", async (route) => {
+    if (route.request().method() === "GET")
+      return route.fulfill({ json: { available: true } });
+    posts++;
+    contexts.push(route.request().postDataJSON().history);
+    return posts === 1
+      ? route.fulfill({ status: 503, json: { success: false } })
+      : route.fulfill({ json: { source: "gemini", reply: "Answer " + posts } });
+  });
+  await page.goto("/chatbot");
+  await expect(page.locator(".bot-msg")).toHaveCount(3);
+  const send = async (message: string, answer: string) => {
+    await page.locator("#user-input").fill(message);
+    await page.locator("#send-btn").click();
+    await expect(page.locator(".bot-msg").last()).toContainText(answer);
+  };
+  page.once("dialog", (d) => d.dismiss());
+  await send("Test prompt", "Nothing sent");
+  expect(posts).toBe(0);
+  page.on("dialog", (d) => d.accept());
+  await send("Plan for a robot", "unavailable");
+  await send("Plan for a robot", "Answer 2");
+  await send("In Hindi please", "Answer 3");
+  expect(contexts).toEqual([
+    [],
+    [],
+    [
+      { role: "user", content: "Plan for a robot" },
+      { role: "assistant", content: "Answer 2" },
+    ],
+  ]);
 });

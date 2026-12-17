@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { createHash } from "node:crypto";
-import { generate } from "../../../lib/gemini";
-import { demoQuestions, urgent, safetyReply } from "../../../lib/safety";
+import { configured, generate } from "../../../lib/gemini";
+import { restricted, urgent, safetyReply } from "../../../lib/safety";
 export const runtime = "nodejs";
 const schema = z
   .object({
@@ -12,7 +12,7 @@ const schema = z
         z
           .object({
             role: z.enum(["assistant", "user"]),
-            content: z.string().trim().min(1).max(300),
+            content: z.string().trim().min(1).max(180),
           })
           .strict(),
       )
@@ -29,6 +29,31 @@ function respond(status: number, reply?: string, source = "local") {
     { status, headers: { "Cache-Control": "no-store" } },
   );
 }
+function eligible(req: Request) {
+  if (!configured()) return false;
+  const url = new URL(req.url);
+  if (!process.env.VERCEL)
+    return (
+      ["localhost", "127.0.0.1"].includes(url.hostname) &&
+      req.headers.get("host") === url.host
+    );
+  const digest = process.env.GEMINI_OPERATOR_SHA256;
+  const token = req.headers
+    .get("cookie")
+    ?.match(/(?:^|;\s*)__Host-mh-demo=([a-f0-9]{64})(?:;|$)/)?.[1];
+  return (
+    process.env.VERCEL_ENV === "production" &&
+    req.headers.get("x-vercel-ip-country") === "IN" &&
+    !!token &&
+    createHash("sha256").update(token).digest("hex") === digest
+  );
+}
+export function GET(req: Request) {
+  return Response.json(
+    { available: eligible(req) },
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
+}
 export async function POST(req: Request) {
   const url = new URL(req.url);
   if (
@@ -41,7 +66,7 @@ export async function POST(req: Request) {
     "application/json"
   )
     return respond(415);
-  if (Number(req.headers.get("content-length")) > 4096) return respond(413);
+  if (Number(req.headers.get("content-length")) > 8192) return respond(413);
   const reader = req.body?.getReader();
   if (!reader) return respond(400);
   let body = "",
@@ -52,27 +77,31 @@ export async function POST(req: Request) {
       const { value, done } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > 4096) {
+      if (size > 8192) {
         void reader.cancel();
         return respond(413);
       }
       body += decoder.decode(value, { stream: true });
     }
-    const { message, adultDemoConsent } = schema.parse(
-      JSON.parse(body + decoder.decode()),
-    );
+    const {
+      message,
+      adultDemoConsent,
+      history = [],
+    } = schema.parse(JSON.parse(body + decoder.decode()));
     if (urgent(message)) return respond(200, safetyReply);
-    const fallback = () =>
-      respond(
-        200,
-        "Let’s try one small step. Choose one topic and take a short break after reviewing it.",
-      );
+
+    if (!adultDemoConsent || !eligible(req)) return respond(403);
     if (
-      !adultDemoConsent ||
-      !demoQuestions.some((q) => q === message) ||
-      !["localhost", "127.0.0.1"].includes(url.hostname)
+      history.length % 2 ||
+      history.some(
+        (t, i) =>
+          t.role !== (i % 2 ? "assistant" : "user") ||
+          urgent(t.content) ||
+          restricted(t.content),
+      ) ||
+      restricted(message)
     )
-      return fallback();
+      return respond(422);
     const now = Date.now();
     if (now >= reset) {
       reset = now + 60000;
@@ -84,10 +113,10 @@ export async function POST(req: Request) {
     count++;
     recent.set(id, now + 10000);
     try {
-      const reply = await generate(message, req.signal);
-      return reply ? respond(200, reply, "gemini") : fallback();
+      const reply = await generate(message, history, req.signal);
+      return reply ? respond(200, reply, "gemini") : respond(503);
     } catch {
-      return fallback();
+      return respond(503);
     }
   } catch {
     return respond(400);

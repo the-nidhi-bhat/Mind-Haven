@@ -1,5 +1,7 @@
 # Engineering documentation
 
+- [Final stack audit](STACK_AUDIT.md)
+
 - [Inventory](MIGRATION_INVENTORY.md)
 - [Progress and release gates](MIGRATION_PROGRESS.md)
 - [College demonstration and viva](DEMO_GUIDE.md)

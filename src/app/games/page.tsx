@@ -26,7 +26,7 @@ export default function Page() {
           <i className={"fas fa-brain"}></i>
           {" Mindful Haven\n    "}
         </HomeLink>{" "}
-        <div className={"nav-right"}>
+        <div className="nav-right mh:flex mh:items-center mh:gap-[16px]">
           {" "}
           <div className={"theme-toggle"} id="themeToggle" onClick={toggle}>
             {" "}

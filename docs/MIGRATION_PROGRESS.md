@@ -1,5 +1,20 @@
 # Migration progress
 
+> Historical migration snapshot. The text-only release retires the dictionary and chatbot audio. See [current behavior](GEMINI_INTEGRATION.md) and [release checks](../README.md#validation).
+
+## Main branch audit from 72f9b1e
+
+- [x] Confirmed the merged tree has 34 TSX page modules and no old HTML or JavaScript pages. Earlier controller counts below describe historical checkpoints.
+- [x] Removed the unreferenced style.css, Firebase compatibility loader and forced Home reload. Added the modular Google provider, React calendar and Bubble Pop cleanup.
+- [x] Verified the production CSS output contains prefixed utilities and scoped module names without Preflight.
+- [x] Clean install, build, source audit and 16 unit checks passed.
+
+- [x] Corrected CSS type generation on fresh checkout, game audio capability detection and timer hit testing. The eight targeted checks passed. All seven Mermaid diagrams rendered locally.
+- [x] Completed 340 offline dimension and pixel comparisons. See [route matrix](STACK_AUDIT.md).
+- [ ] Verify online assets, physical speech and sound, Firebase, hosted deployment and live provider eligibility before public release.
+
+## Prior checkpoints
+
 The TypeScript source conversion supersedes the earlier 33-controller checkpoint. All 34 pages have TSX routes. The production source no longer loads scripts from public/controllers. See [source changes](MIGRATION_REPORT.md) and [test evidence](TEST_REPORT.md).
 
 ## Open checks

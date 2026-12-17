@@ -1,9 +1,12 @@
 "use client";
 import { HomeLink } from "../HomeLink";
-import { useActions } from "../useActions";
+import { useEffect } from "react";
+import { authorize } from "../../lib/session";
 import { mount } from "../../features/bubble-pop";
 export default function Page() {
-  useActions(mount, true);
+  useEffect(() => {
+    if (authorize()) return mount();
+  }, []);
   return (
     <>
       <title>{"Bubble Bliss | Mindful Haven"}</title>

@@ -197,36 +197,25 @@ export function setup() {
   });
   el("googleBtn").onclick = async () => {
     try {
-      type FirebaseCompat = {
-        apps: unknown[];
-        initializeApp(config: {
-          apiKey: string;
-          projectId: string;
-          authDomain: string;
-        }): void;
-        auth: {
-          (): {
-            signInWithPopup(
-              provider: object,
-            ): Promise<{
-              user: { email: string | null; displayName: string | null } | null;
-            }>;
-          };
-          GoogleAuthProvider: new () => object;
-        };
-      };
-      const firebase = (window as Window & { firebase?: FirebaseCompat })
-        .firebase;
       const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
       const authDomain = process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN;
       const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
-      if (!firebase || !apiKey || !authDomain || !projectId)
+      if (!apiKey || !authDomain || !projectId)
         return showToast("Firebase not initialized. Check config.");
-      if (!firebase.apps.length)
-        firebase.initializeApp({ apiKey, authDomain, projectId });
-      const { user } = await firebase
-        .auth()
-        .signInWithPopup(new firebase.auth.GoogleAuthProvider());
+      const [
+        { initializeApp, getApps },
+        { getAuth, GoogleAuthProvider, signInWithPopup },
+      ] = await Promise.all([
+        import("@firebase/app"),
+        import("@firebase/auth"),
+      ]);
+      const app =
+        getApps().find((app) => app.name === "[DEFAULT]") ??
+        initializeApp({ apiKey, authDomain, projectId });
+      const { user } = await signInWithPopup(
+        getAuth(app),
+        new GoogleAuthProvider(),
+      );
       if (!user?.email) throw new Error();
       showToast("Welcome, " + (user.displayName || "Traveler"));
       completeLogin(user.email);

@@ -44,22 +44,14 @@ export default function Page() {
         </div>{" "}
         <div className={"input-area"}>
           {" "}
-          <button
-            id={"mic-btn"}
-            className={"icon-btn"}
-            onClick={() => {
-              actions.current?.startListening();
-            }}
-            title={"Speak to Bot"}
-          >
-            {"\n                🎤\n            "}
-          </button>{" "}
           <input
             type={"text"}
             id={"user-input"}
+            maxLength={500}
             placeholder={"Type your feelings here..."}
             onKeyDown={(event) => {
-              if (event.key === "Enter") actions.current?.handleSendMessage();
+              if (event.key === "Enter" && !event.nativeEvent.isComposing)
+                actions.current?.handleSendMessage();
             }}
           />{" "}
           <button
@@ -113,11 +105,6 @@ export default function Page() {
                 {" "}
                 <h3>{"📜 History Log"}</h3>{" "}
                 <ul id={"popup-history-list"}></ul>{" "}
-              </div>{" "}
-              <div className={"popup-section"}>
-                {" "}
-                <h3>{"🎤 Voice Vault (Notes)"}</h3>{" "}
-                <ul id={"popup-voice-list"}></ul>{" "}
               </div>{" "}
               <div className={"popup-section"}>
                 {" "}

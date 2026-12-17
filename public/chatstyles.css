@@ -578,25 +578,6 @@
     }
 
     /* Mic Listening State */
-    .listening {
-        animation: pulse-red 1.5s infinite;
-        background: #ef4444 !important;
-        color: white !important;
-    }
-
-    @keyframes pulse-red {
-        0% {
-            box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
-        }
-
-        70% {
-            box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
-        }
-
-        100% {
-            box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
-        }
-    }
 
     /* --- MOBILE RESPONSIVENESS --- */
     /* --- MOBILE RESPONSIVENESS --- */
@@ -1227,25 +1208,6 @@ body.theme-midnight .popup-section li {
 }
 
 /* Mic Listening State */
-.listening {
-    animation: pulse-red 1.5s infinite;
-    background: #ef4444 !important;
-    color: white !important;
-}
-
-@keyframes pulse-red {
-    0% {
-        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
-    }
-
-    70% {
-        box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
-    }
-
-    100% {
-        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
-    }
-}
 
 @media (max-width: 600px) {
     .app-container {

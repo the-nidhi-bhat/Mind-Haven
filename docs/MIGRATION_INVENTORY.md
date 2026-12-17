@@ -1,5 +1,7 @@
 # Migration inventory
 
+> Historical migration snapshot. The text-only release retires the dictionary and chatbot audio. See [current behavior](GEMINI_INTEGRATION.md) and [release checks](../README.md#validation).
+
 Source commit c16c2a0f44256d95e80ea253c7c9ae68f2c2ee53. Offline Chromium baseline, five widths in both theme preferences. Redirects may show the target. External media, fonts and libraries were blocked.
 
 |Source|Route|Title|Captures|Controller status|
