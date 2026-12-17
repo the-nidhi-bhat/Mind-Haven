@@ -1,10 +1,6 @@
 "use client";
 import { Controllers, invoke } from "../Controllers";
-const scripts = [
-  "/controllers/auth.js",
-  "/controllers/chatresponse.js",
-  "/controllers/chatlogic_v2.js",
-];
+const scripts = ["/controllers/auth.js", "/controllers/chatlogic_v2.js"];
 export default function Page() {
   return (
     <>

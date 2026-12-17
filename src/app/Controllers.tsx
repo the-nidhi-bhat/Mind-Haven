@@ -49,8 +49,14 @@ export function Controllers({ scripts }: { scripts: string[] }) {
         ),
       );
       Reflect.set(window, "havenText", escapeText);
-      if (location.pathname === "/chatbot")
+      if (location.pathname === "/chatbot") {
+        Reflect.set(
+          window,
+          "havenDictionary",
+          await import("../lib/dictionary"),
+        );
         Reflect.set(window, "havenSafety", await import("../lib/safety"));
+      }
       for (const src of scripts) {
         if (src === "/controllers/auth.js") {
           Reflect.set(window, "signOut", () => {

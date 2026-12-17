@@ -275,12 +275,6 @@ const features = {
 
 // --- 3. THE CORE ENGINE ---
 function getChatbotResponse(userInput) {
-    // Check if memory (responses) actually loaded
-    if (typeof responses === 'undefined') {
-        console.error("CRITICAL ERROR: 'responses' is not defined. Check response.js for errors.");
-        return "Pika... I can't remember! (Check response.js) ⚡";
-    }
-
     const cleanInput = userInput.toLowerCase().trim();
 
     // --- CHECK FOR YES/NO RESPONSE FIRST ---
@@ -302,53 +296,9 @@ function getChatbotResponse(userInput) {
         return handleActiveFeature(userInput);
     }
 
-    // --- IMPROVED KEYWORD MATCHING (Best Match) ---
-    let bestMatch = null;
-    let matchedCategory = null;
-
-    // Negation check regex (checks for 'not', 'no', 'never', 'dont' before keyword)
-    // Matches "not happy", "don't feel good", etc. within ~3 words
-    const negationRegex = /(not|no|never|n't|dont|cannot|cant)\s+(\w+\s+){0,3}$/;
-
-    for (const category in responses) {
-        const data = responses[category];
-
-        // Find matches in this category
-        const matches = data.keywords.filter(keyword => cleanInput.includes(keyword.toLowerCase()));
-
-        for (const match of matches) {
-            // 1. Negation Check: If keyword is "happy" but input says "not happy", ignore "happy".
-            // EXCEPT if the keyword ITSELF contains negation (e.g. "not happy"), then it's valid.
-            const isKeywordNegated = match.includes("not ") || match.includes("n't ") || match.includes("no ");
-
-            if (!isKeywordNegated) {
-                const matchIndex = cleanInput.indexOf(match);
-                const textBefore = cleanInput.substring(0, matchIndex).trim();
-                if (negationRegex.test(textBefore)) {
-                    continue; // Skip this match, it is negated
-                }
-            }
-
-            // 2. Best Match Logic: Longest keyword wins
-            if (!bestMatch || match.length > bestMatch.length) {
-                bestMatch = match;
-                matchedCategory = category;
-            }
-        }
-    }
-
-    if (bestMatch && matchedCategory) {
-        const data = responses[matchedCategory];
-
-        // Get Response
-        let response;
-        if (data.replies && typeof data.replies === 'object' && !Array.isArray(data.replies)) {
-            // Try to find specific response for matched keyword, else default
-            response = data.replies[bestMatch] || data.replies.default;
-        } else if (Array.isArray(data.replies)) {
-            response = data.replies[Math.floor(Math.random() * data.replies.length)];
-        }
-
+    const match=window.havenDictionary.lookup(cleanInput)
+    if(match){
+        const {bestMatch,matchedCategory,response}=match
         // Feature Offer
         const featureOffer = checkForFeatureOffer(bestMatch, matchedCategory);
         if (featureOffer) {
@@ -373,7 +323,7 @@ function getChatbotResponse(userInput) {
     }
 
     // --- FALLBACK ---
-    return fallbackResponse || "Pika pika? I'm listening... Chuu~ 🌿";
+    return window.havenDictionary.fallbackResponse || "Pika pika? I'm listening... Chuu~ 🌿";
 }
 
 // --- CHECK WHICH FEATURE TO OFFER ---
