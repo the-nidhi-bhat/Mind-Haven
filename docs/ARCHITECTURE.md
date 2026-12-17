@@ -57,7 +57,7 @@ flowchart LR
 
 A different hostname, protocol or port has a separate storage area. Legacy unscoped keys remain a privacy limitation. Never demonstrate with actual personal records.
 
-## Intended release
+## Release workflow
 
 ```mermaid
 flowchart LR
@@ -68,9 +68,8 @@ flowchart LR
  Review --> Main
  Main --> Build[Vercel build]
  Environment --> Build
- Build --> Preview[Validate candidate]
- Preview --> Promotion
- Promotion --> Verification
+ Build --> Production
+ Production --> Verification
 ```
 
-This is the target process. A deployed project and active production branch have not been confirmed.
+See the [deployment record](DEPLOYMENT.md) for the live host and verification scope.

@@ -1,6 +1,6 @@
 # Contributing to Mindful Haven
 
-Start from the active migration branch while the TypeScript port is under review. Follow the [setup guide](README.md#getting-started) with Node 24. Keep Gemini disabled for routine testing.
+Create a review branch from the latest main commit. Follow the [setup guide](README.md#getting-started) with Node 24. Keep Gemini disabled for routine testing.
 
 1. Create a branch for a single change. Keep browser logic in typed modules and page markup in TSX.
 2. Use fictional records. Keep credentials, personal journals and identifiable screenshots out of commits.
