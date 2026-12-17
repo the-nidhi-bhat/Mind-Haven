@@ -36,7 +36,8 @@ export function mount() {
     }
 
     playBowl(freq: number) {
-      if (this.ctx.state === "suspended") this.ctx.resume();
+      if (this.ctx.state === "suspended")
+        void this.ctx.resume().catch(() => {});
       const t = this.ctx.currentTime;
 
       // Fundamental
@@ -80,7 +81,22 @@ export function mount() {
     }
   }
 
-  const audio = new AudioEngine();
+  let engine: AudioEngine | undefined;
+  function sound() {
+    if (!window.AudioContext) return;
+    try {
+      return (engine ??= new AudioEngine());
+    } catch {
+      return;
+    }
+  }
+  window.addEventListener(
+    "pagehide",
+    (event) => {
+      if (!event.persisted) void engine?.ctx.close().catch(() => {});
+    },
+    { once: true },
+  );
 
   // --- GAME LOGIC ---
   let sequence: number[] = [];
@@ -140,7 +156,7 @@ export function mount() {
 
     for (let i = 0; i < sequence.length; i++) {
       const idx = sequence[i];
-      audio.playBowl(freqs[idx]);
+      sound()?.playBowl(freqs[idx]);
       visualPulse(idx);
       await new Promise((r) => window.setTimeout(r, 800)); // Slower pace for zen feel
     }
@@ -179,7 +195,7 @@ export function mount() {
 
     // Interaction visual
     visualPulse(idx);
-    audio.playBowl(freqs[idx]);
+    sound()?.playBowl(freqs[idx]);
 
     if (sequence[inputIndex] === idx) {
       inputIndex++;
@@ -192,7 +208,7 @@ export function mount() {
     } else {
       // Fail
       isListening = false;
-      audio.playFail();
+      sound()?.playFail();
       statusEl.textContent = "Dissonance";
       startBtn.style.display = "block";
       startBtn.textContent = "Retry Echo";

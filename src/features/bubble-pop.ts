@@ -1,3 +1,4 @@
+import { createToneSource } from "../lib/audio";
 import { gsap } from "gsap";
 import { element } from "../lib/session";
 export function mount() {
@@ -16,11 +17,10 @@ export function mount() {
   ];
 
   // Audio Context
-  let actx: AudioContext | undefined;
+  const audio = createToneSource();
   function playPop() {
-    if (!window.AudioContext) return;
-    actx ??= new AudioContext();
-    if (actx.state === "suspended") void actx.resume().catch(() => {});
+    const actx = audio();
+    if (!actx) return;
     const osc = actx.createOscillator();
     const gain = actx.createGain();
     osc.frequency.setValueAtTime(400 + Math.random() * 400, actx.currentTime);
@@ -143,6 +143,6 @@ export function mount() {
         child.remove();
       }
     }
-    void actx?.close().catch(() => {});
+    audio.dispose();
   };
 }

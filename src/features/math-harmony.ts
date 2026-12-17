@@ -1,3 +1,4 @@
+import { createToneSource } from "../lib/audio";
 import { gsap } from "gsap";
 import confetti from "canvas-confetti";
 import { element } from "../lib/session";
@@ -7,9 +8,10 @@ export function mount() {
   const scoreEl = element("score");
 
   // Audio Engine
-  const actx = new AudioContext();
+  const audio = createToneSource();
   function playTone(freq: number, type: OscillatorType = "sine") {
-    if (actx.state === "suspended") actx.resume();
+    const actx = audio();
+    if (!actx) return;
     const osc = actx.createOscillator();
     const gain = actx.createGain();
     osc.frequency.setValueAtTime(freq, actx.currentTime);
