@@ -1,14 +1,9 @@
 "use client";
 import { HomeLink } from "../HomeLink";
-import { Controllers } from "../Controllers";
-const scripts = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID
-  ? [
-      "https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js",
-      "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js",
-      "/controllers/sign-in.js",
-    ]
-  : ["/controllers/sign-in.js"];
+import { useActions } from "../useActions";
+import { mount } from "../../features/sign-in";
 export default function Page() {
+  useActions(mount, false);
   return (
     <>
       <title>{"Mindful Haven | Sign In"}</title>
@@ -218,7 +213,6 @@ export default function Page() {
         <i className={"fas fa-circle-check"}></i>{" "}
         <span id={"toastMsg"}>{"Success!"}</span>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

@@ -17,7 +17,7 @@ export function useTheme(protectedPage: boolean) {
   useEffect(() => {
     if (protectedPage && !authorize()) return;
     document.documentElement.dataset.theme = dark ? "dark" : "light";
-  }, [protectedPage]);
+  }, [protectedPage, dark]);
   function toggle() {
     currentRecords().setItem("mh_theme", dark ? "light" : "dark");
     window.dispatchEvent(new Event("themechange"));

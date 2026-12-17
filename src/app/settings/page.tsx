@@ -1,8 +1,9 @@
 "use client";
 import { HomeLink } from "../HomeLink";
-import { Controllers, invoke } from "../Controllers";
-const scripts = ["/controllers/auth.js", "/controllers/settings-inline.js"];
+import { useActions } from "../useActions";
+import { mount } from "../../features/settings";
 export default function Page() {
+  const actions = useActions(mount, true);
   return (
     <>
       <title>{"Settings | Mindful Haven"}</title>
@@ -44,7 +45,7 @@ export default function Page() {
           <button
             className={"theme-toggle"}
             onClick={() => {
-              invoke("signOut");
+              actions.current?.signOut();
             }}
           >
             {" "}
@@ -110,7 +111,7 @@ export default function Page() {
               <button
                 className={"btn-outline"}
                 onClick={() => {
-                  invoke("exportData");
+                  actions.current?.exportData();
                 }}
               >
                 <i className={"fas fa-download"}></i>
@@ -123,7 +124,7 @@ export default function Page() {
               <button
                 className={"btn-danger"}
                 onClick={() => {
-                  invoke("deleteAccount");
+                  actions.current?.deleteAccount();
                 }}
               >
                 <i className={"fas fa-trash-alt"}></i>
@@ -133,7 +134,6 @@ export default function Page() {
           </div>{" "}
         </div>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

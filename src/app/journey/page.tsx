@@ -1,8 +1,9 @@
 "use client";
 import { HomeLink } from "../HomeLink";
-import { Controllers, invoke } from "../Controllers";
-const scripts = ["/controllers/auth.js", "/controllers/journey.js"];
+import { useActions } from "../useActions";
+import { mount } from "../../features/journey";
 export default function Page() {
+  const actions = useActions(mount, true);
   return (
     <>
       <title>{"Mindful Haven | Dashboard"}</title>
@@ -68,7 +69,7 @@ export default function Page() {
           <button
             className={"theme-toggle"}
             onClick={() => {
-              invoke("signOut");
+              actions.current?.signOut();
             }}
             aria-label={"Sign Out"}
             style={{ marginLeft: "8px" }}
@@ -168,7 +169,7 @@ export default function Page() {
           <a
             href={"#"}
             onClick={(event) => {
-              invoke("checkHealingAccess", event);
+              actions.current?.checkHealingAccess(event);
             }}
             className={"blue-btn"}
           >
@@ -245,7 +246,6 @@ export default function Page() {
           {"Games"}
         </a>{" "}
       </div>{" "}
-      <Controllers scripts={scripts} />
     </>
   );
 }

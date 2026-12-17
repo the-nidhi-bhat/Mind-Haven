@@ -48,7 +48,7 @@ function input(id: string) {
 export function setup() {
   // Check if already logged in
   if (localStorage.getItem("mh_user") || sessionStorage.getItem("mh_user")) {
-    window.location.href = "journey.html";
+    window.location.href = "/journey";
   }
 
   // Dark mode sync via mh_theme
@@ -197,7 +197,26 @@ export function setup() {
   });
   el("googleBtn").onclick = async () => {
     try {
-      const firebase = Reflect.get(window, "firebase");
+      type FirebaseCompat = {
+        apps: unknown[];
+        initializeApp(config: {
+          apiKey: string;
+          projectId: string;
+          authDomain: string;
+        }): void;
+        auth: {
+          (): {
+            signInWithPopup(
+              provider: object,
+            ): Promise<{
+              user: { email: string | null; displayName: string | null } | null;
+            }>;
+          };
+          GoogleAuthProvider: new () => object;
+        };
+      };
+      const firebase = (window as Window & { firebase?: FirebaseCompat })
+        .firebase;
       const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
       const authDomain = process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN;
       const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
@@ -208,7 +227,7 @@ export function setup() {
       const { user } = await firebase
         .auth()
         .signInWithPopup(new firebase.auth.GoogleAuthProvider());
-      if (!user.email) throw new Error();
+      if (!user?.email) throw new Error();
       showToast("Welcome, " + (user.displayName || "Traveler"));
       completeLogin(user.email);
     } catch {
